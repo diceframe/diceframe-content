@@ -46,12 +46,14 @@ The star count shown in the store is taken from the plugin's GitHub repository s
 
 | Level | Meaning | Updates |
 |---|---|---|
-| `declarative` | Content pack (optionally including maps), optional voice preset, or theme plugin without a process entrypoint | Checked and prompted when the user opens the plugin store; installing or updating requires user confirmation, while permissions and runtime remain unchanged |
+| `declarative` | Content pack (optionally including maps), optional voice preset, or theme plugin without a process entrypoint | Checked and prompted when the user opens the Market; installing or updating requires user confirmation, while permissions and runtime remain unchanged |
 | `unrestricted-process` | Launches Python, Node, an executable, or another process | Notification only; installation requires user confirmation |
 | `bundled` | Maintained by the DiceFrame organization and shipped with the application | Updated with DiceFrame |
 | `approval-required` | A release expanded permissions or changed runtime behavior | Installation and updates pause for another review |
 
 `declarative` and `unrestricted-process` are determined by the plugin type descriptor (`process_mode` in `src/plugin_host/support.py`): declarative types without a process entrypoint are `declarative`, process types are `unrestricted-process`; `bundled` and `approval-required` are overlaid by release policy. New plugin types are classified automatically by their descriptor, so review rules do not need per-type edits.
+
+`theme.style` is the high-trust permission for v3 full-style themes and is shown separately in the permission list. Even when permissions do not change, v3 themes use a notify-only update policy and never replace the active theme automatically.
 
 A third-party process runs with the operating-system privileges of the current user. Environment filtering and permission declarations are not an operating-system sandbox, so the store displays a prominent high-privilege warning.
 

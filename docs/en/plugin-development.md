@@ -2,7 +2,7 @@
 
 [中文](../zh/plugin-development.md) | English
 
-This guide defines DiceFrame plugin packages, manifests, settings, permissions, and extension boundaries. The capabilities available today are channel adapters, Bot Bridge command/hook/render extensions, content packs, optional voice presets, filtered theme variables, structured tools, and read-only map definitions, locations, icons, and backgrounds. Import/export and generic Provider plugins remain reserved; core TTS already includes browser, OpenAI-compatible, and GPT-SoVITS adapters.
+This guide defines DiceFrame plugin packages, manifests, settings, permissions, and extension boundaries. The capabilities available today are channel adapters, Bot Bridge command/hook/render extensions, content packs, optional voice presets, v2 theme variables and v3 full-style themes, structured tools, and read-only map definitions, locations, icons, and backgrounds. Import/export and generic Provider plugins remain reserved; core TTS already includes browser, Edge TTS, OpenAI-compatible, GPT-SoVITS, and local offline Kokoro adapters.
 
 **Only capabilities marked Supported or Partial below have an active integration. Reserved types may be recognized in a development directory, but they do not participate in their intended workflows and cannot be installed from the store. Plugin documentation must describe actual behavior without implying unavailable features.**
 
@@ -17,7 +17,7 @@ DiceFrame's plugin model covers channel adapters, content packs, themes, maps, i
 | Channel adapter | `channel-adapter` | Supported: managed process, settings, start/stop, and DiceFrame HTTP API access |
 | Bot Bridge extension | `bot-extension` | Supported: command interception, message/result hooks, text/image/card rendering, and failure fallback |
 | Content pack | `content-pack` | Supported: rules, worlds, content catalogs, read-only map contributions, and user-triggered imports |
-| Theme | `theme` | Supported: v2 semantic theme tokens |
+| Theme | `theme` | Supported: v2 semantic theme tokens and v3 full-style themes requiring `theme.style` |
 | Voice preset | `voice-pack` | Optional OpenAI-compatible voice IDs and GPT-SoVITS reference WAV/transcript bundles |
 | Import/export | `import-export` | Reserved: no unified task API; store installation disabled |
 | Provider | `provider` | Reserved: no Provider runtime; store installation disabled |
@@ -51,6 +51,10 @@ For local or private sharing, package the directory as a `.dfplugin` file. A `.d
 |---------|------|------|--------------|
 | Starter Content | `plugins/examples/starter-content` | `content-pack` | Rules, worlds, characters, NPCs, items, spells, and classes |
 | Paper Theme | `plugins/examples/paper-theme` | `theme` | Safe v2 semantic-token themes |
+| Tactical HUD Theme | `plugins/examples/tactical-hud-theme` | `theme` | v3 full stylesheet plus declarative copy/layout |
+| Pixel Quest Theme | `plugins/examples/pixel-quest-theme` | `theme` | v3 pixel-art full stylesheet plus declarative copy/layout |
+| Comic Ink Theme | `plugins/examples/comic-ink-theme` | `theme` | v3 comic-panel full stylesheet plus declarative copy/layout |
+| Synthwave Theme | `plugins/examples/synthwave-theme` | `theme` | v3 synthwave full stylesheet plus declarative copy/layout |
 | Echo Tool | `plugins/examples/echo-tool` | `tool` | Process handshake, registration, JSON arguments, and structured results |
 | Bridge Customizer | `plugins/examples/bridge-customizer` | `bot-extension` | Custom commands, result hooks, and QQ image rendering |
 
@@ -111,6 +115,7 @@ Known types are `channel-adapter`, `bot-extension`, `content-pack`, `theme`, `vo
 | `content.read` | Register and read content resources |
 | `content.import` | Copy selected content into user storage |
 | `theme.tokens` | Register theme variables |
+| `theme.style` | Inject declared stylesheets and assets for v3 full-style themes (high-trust) |
 | `voice.assets` | Register voice descriptors, previews, and reference audio |
 | `map.assets` | Register map locations and static assets |
 | `tool.execute` | Register and execute structured tool calls |
@@ -118,7 +123,7 @@ Known types are `channel-adapter`, `bot-extension`, `content-pack`, `theme`, `vo
 
 ## 6.1 Security Boundaries
 
-The host validates archive paths and budgets, identity, type, schema, entrypoint, contributions, and permissions. It separates secrets, confines declarative assets to declared paths, copies user imports out of plugin storage, and filters theme values.
+The host validates archive paths and budgets, identity, type, schema, entrypoint, contributions, and permissions. It separates secrets, confines declarative assets to declared paths, copies user imports out of plugin storage, and filters theme values. v2 themes register variables only; v3 themes must declare `theme.style` and may inject only package-declared, validated stylesheets and passive assets. Neither may inject scripts or components.
 
 Process plugins inherit only a small operating-system variable allowlist. A plugin declaring `diceframe.http` receives a DiceFrame URL and a host-generated token that belongs only to that plugin. Authors and users do not configure this token. The global Bot API token in Settings is reserved for external programs that are not managed as DiceFrame plugins. There is no complete OS sandbox: an entrypoint still executes as the same OS user as DiceFrame.
 
@@ -386,7 +391,18 @@ Missing `initial` or a missing skill bonus table surface as warnings (advisory b
 
 ### 7.3 Themes
 
-Themes register JSON through `contributes.theme` or `contributes.themes`. Only theme contract v2 is supported; themes without `"schema_version": 2` are ignored and legacy variables are not mapped.
+Themes are declarative plugins with no `entrypoint`. They register one or more theme JSON files through `contributes.theme` or `contributes.themes`. Both v2 and v3 contracts are supported; themes without `schema_version: 2/3` are ignored and legacy variables are not mapped. Once enabled, select the theme under **Manage → Extension Hub → Themes**; the selection is stored in the current browser.
+
+Suggested layout:
+
+```text
+theme/
+  theme.json
+```
+
+#### v2: semantic-token themes
+
+For palettes, fonts, radii, and shadows:
 
 ```json
 {
@@ -416,9 +432,21 @@ Themes register JSON through `contributes.theme` or `contributes.themes`. Only t
 - The host accepts a documented allowlist of semantic `--df-*` tokens covering canvas/surfaces, borders, accents and interaction, semantic states, text, fonts, shadows, and radii.
 - Legacy variables such as `--page`, `--panel`, and `--gold` are unsupported.
 - Values are validated by token type. Unknown tokens, invalid colors, dangerous declarations, and `url()` are ignored.
-- Themes cannot inject components, layouts, scripts, or arbitrary CSS.
-- Theme background images are not supported. A future implementation must use host-controlled plugin asset references and will not expose arbitrary CSS `url()` injection.
+- v2 themes cannot inject scripts, components, layouts, custom CSS, or background images.
 - Theme authors should verify text contrast, focus states, and disabled states in both light and dark modes.
+
+#### v3: full-style themes
+
+`schema_version: 3` is the full theme contract. The manifest must declare the `theme.style` permission, and the theme JSON may additionally list `styles` (relative `.css` paths inside the package, at most 8 files, each no larger than 1 MB).
+
+- Stylesheets are injected only while the user has the theme selected and may override any app surface.
+- Textures, fonts, and other resources referenced by a stylesheet must be declared through `contributes.theme_assets` globs (for example `theme/*.svg`) and referenced by relative path from the same package. `@import`, external links, `data:`, absolute paths, parent-directory escapes, and backslash escapes are rejected at install time.
+- Allowed resource types are `.css`, `.svg`, common bitmap images, and fonts. Each file is limited to 2 MB and each plugin to 16 MB of theme assets. Only declared assets are served from the same origin at `/api/plugins/assets/<plugin_id>/...`; SVG passes passive-graphics validation (no scripts, event attributes, external references, or active embedding) and is returned with a CSP sandbox.
+- v3 also supports declarative extensions without theme scripts. `copy` may override only host-exposed overview decoration keys (currently `overviewTitle`, `overviewSubtitle`, and `archiveStats`) with plain strings of at most 300 characters; interpolation, links, plurals, and HTML are rejected, while authorization, privacy, security, confirmation, deletion, installation, and payment keys stay host-owned. `layout` may only declare `hide` and `order` for host-allowlisted regions: hero and library carry creation, joining, retry, and save management, so they may be reordered but not hidden; guide, featured, and stats may be hidden or reordered. Invalid declarations fail closed at install time.
+- A full stylesheet shares the main app origin and is a high-trust capability that can overlay or disguise controls. The host never forwards credentials to undeclared resources; v3 updates use a notify policy instead of automatic updates. Start with `#/overview?df_theme=safe` to boot without plugin themes and recover.
+- The theme capability never includes JavaScript or Vue components; marketplace distribution still requires artifact-hash review.
+
+See `plugins/examples/tactical-hud-theme/` (tactical HUD), `pixel-quest-theme/` (pixel), `comic-ink-theme/` (manga panels), and `synthwave-theme/` (synthwave sunset), all v3 full stylesheet + copy/layout; `paper-theme/` is the v2 token theme.
 
 ### 7.4 Map Contributions in Content Packs
 
@@ -449,7 +477,7 @@ Map resource IDs are namespaced by content pack. The map is read-only; only the 
 
 `config.schema.json` must at least expose the usual `enabled` boolean for a declarative plugin. A voice preset has no `entrypoint`.
 
-A GPT-SoVITS voice descriptor uses contract version 1 and declares `id`, `name`, `engine: "gpt-sovits"`, `language`, a WAV `reference_audio`, its exact `prompt_text`/`prompt_language`, `license`, and `consent: true`. An optional `preview_audio` may use another declared audio asset. An OpenAI-compatible preset instead declares `engine: "openai-compatible"` and the upstream `voice_id`.
+A GPT-SoVITS voice descriptor uses contract version 1 and declares `id`, `name`, `engine: "gpt-sovits"`, `language`, a WAV `reference_audio`, its exact `prompt_text`/`prompt_language`, `license`, and `consent: true`. An optional `preview_audio` may use another declared audio asset. An OpenAI-compatible preset instead declares `engine: "openai-compatible"` and the upstream `voice_id`. Other supported engine values are `gpt-sovits`, `edge-tts`, and `local-kokoro`; built-in Kokoro uses a Voice ID of the form `kokoro:<speaker>`.
 
 Every audio path must also match `contributes.voice_assets`. The required license and consent declaration confirms that the author may distribute the descriptor, preview, and reference recording. Base models and trained weights do not belong in a voice preset; the normal 20 MB plugin package limit remains in force. Personal GPT-SoVITS profiles accept either a WAV uploaded to DiceFrame for same-host/shared-filesystem setups or a path visible to the TTS server for containers and remote hosts. An OpenAI-compatible service such as a multi-engine frontend can instead keep native models and voices entirely upstream.
 
@@ -458,7 +486,7 @@ For the complete workflow from open-source voice selection and licensing records
 ## 7.6 Capabilities Not Yet Implemented
 
 - Content imports do not automatically enter a running game.
-- Themes cannot inject components, layouts, scripts, or arbitrary CSS.
+- v3 themes can inject reviewed stylesheets and declarative copy/layout, but still cannot inject Vue components, scripts, or undeclared arbitrary resources.
 - Maps have no editor, layers, or real-time collaboration.
 - `import-export` has no unified task API.
 - `provider` has no registration or selection runtime.
@@ -494,7 +522,7 @@ def echo(arguments, context):
 runtime.run()
 ```
 
-The host validates names, input schemas, protocol versions, and object results. Calls time out after 30 seconds and each request or response is limited to 256 KB. Standard output is reserved for protocol messages; diagnostics belong on standard error. Running tools can be inspected and manually invoked under **Manage → Plugins → Tools**. HTTP consumers use `GET /api/plugins/tools` and confirmed `POST /api/plugins/tools/{plugin_id}/{tool_name}`.
+The host validates names, input schemas, protocol versions, and object results. Calls time out after 30 seconds and each request or response is limited to 256 KB. Standard output is reserved for protocol messages; diagnostics belong on standard error. Running tools can be inspected and manually invoked under **Manage → Extension Hub → Tools**. HTTP consumers use `GET /api/plugins/tools` and confirmed `POST /api/plugins/tools/{plugin_id}/{tool_name}`.
 
 Tools must document inputs, outputs, and side effects. File writes stay inside the provided data directory or a user-selected location. The current runtime is for work that finishes within 30 seconds; long tasks must wait for a future task/progress protocol.
 
@@ -576,7 +604,7 @@ The community index is [diceframe/diceframe-plugins](https://github.com/dicefram
 }
 ```
 
-When installing, DiceFrame resolves the repository's latest stable GitHub Release to an exact commit, downloads GitHub's source archive for that commit, and validates the manifest again. Declarative plugins are checked and prompted when the user opens the plugin store; installing or updating requires user confirmation, as long as their permissions and runtime type do not expand. Process plugins notify the user and require confirmation. Any permission or runtime expansion is approval-required. `official`, `verified`, and `community` describe source/review status, not a security guarantee. See [plugin-registry.md](plugin-registry.md).
+When installing, DiceFrame resolves the repository's latest stable GitHub Release to an exact commit, downloads GitHub's source archive for that commit, and validates the manifest again. Declarative plugins are checked and prompted when the user opens the Market; installing or updating requires user confirmation, as long as their permissions and runtime type do not expand. Process plugins notify the user and require confirmation. Any permission or runtime expansion is approval-required. `official`, `verified`, and `community` describe source/review status, not a security guarantee. See [plugin-registry.md](plugin-registry.md).
 
 ### 8.1 Content Guidelines
 

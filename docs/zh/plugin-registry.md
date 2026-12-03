@@ -53,6 +53,8 @@ DiceFrame 采用“作者维护源码仓库、官方只维护公开索引”的�
 
 `declarative` 与 `unrestricted-process` 由插件类型 descriptor（`src/plugin_host/support.py` 的 `process_mode`）决定：无进程入口的声明型类型为 `declarative`，带进程的为 `unrestricted-process`；`bundled` 和 `approval-required` 是发布策略层叠加。新增类型自动按其 descriptor 归类，无需逐类型手改审核规则。
 
+`theme.style` 是 v3 全样式主题的高信任权限，会在权限列表中单独展示。v3 主题即使权限没有变化，也采用“仅提示更新”策略，不会自动替换用户已启用的主题。
+
 第三方进程插件以当前操作系统用户权限运行。环境变量过滤和权限声明不是操作系统沙箱，因此商店必须明确显示高权限警告。
 
 ## 后续发布

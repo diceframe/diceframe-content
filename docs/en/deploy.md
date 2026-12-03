@@ -39,11 +39,13 @@ docker compose up -d
 The default Compose setup and the `latest` tag track stable releases only. Preview builds are also published to GHCR and Docker Hub, but require a full explicit version tag and never replace `latest`:
 
 ```bash
-docker pull ghcr.io/diceframe/diceframe:2.3.0-beta.1
-docker pull falconku/diceframe:2.3.0-beta.1
+docker pull ghcr.io/diceframe/diceframe:4.0.1-beta.1
+docker pull falconku/diceframe:4.0.1-beta.1
 ```
 
-For optional vector memory, 3.3.0+ prefers the **built-in local model**: download and enable it directly under **Manage → Settings → Models**; it runs inside the container and needs no external service (Ollama is no longer required). To keep using an external embedding provider, first save its address, key and model catalog under **Manage → Settings → Model API**. Then enable Vector Memory under **Model Routing**, select that provider/model, set the maximum input if needed and test the connection. In Docker, an Ollama provider can use `http://host.docker.internal:11434` or another reachable host address; `127.0.0.1` inside the container refers to the container itself. Local providers may leave the key empty. Configure AI roles in the WebUI rather than through old embedding environment variables.
+For optional vector memory, 3.3.0+ prefers the **built-in local model**: download and enable it directly under **Manage → Settings → Model Routing**; it runs inside the container and needs no external service (Ollama is no longer required). To keep using an external embedding provider, first save its address, key and model catalog under **Manage → Settings → Model API**. Then enable Vector Memory under **Model Routing**, select that provider/model, set the maximum input if needed and test the connection. In Docker, an Ollama provider can use `http://host.docker.internal:11434` or another reachable host address; `127.0.0.1` inside the container refers to the container itself. Local providers may leave the key empty. Configure AI roles in the WebUI rather than through old embedding environment variables.
+
+For local speech, switch the TTS role to Local Offline Multi-Voice (Kokoro · On-Demand) under **Manage → Settings → Model Routing**. The weights are about 180 MB, are not bundled in the image, and are downloaded into the mounted `data/` directory. If Runtime needed appears after the download, select Install offline runtime to install sherpa-onnx; managed Docker places it into the container runtime without manual `pip`. The container therefore needs access to Hugging Face or its mirror plus a Python package source, while synthesis still runs inside the container with no extra service or address. External options such as Kokoro-FastAPI remain available; see [Optional voice features](voice.md).
 
 Open `http://localhost:9876`. To change the host port:
 
@@ -88,7 +90,7 @@ Managed-update-capable Docker/NAS installations with a compatible Python/system 
 The Docker deployment uses the same built-in plugin host. When enabled, QQ/NapCat runs as a child process inside the main service container.
 
 1. Start the WebUI with `docker compose up -d`.
-2. Enable QQ / NapCat under **Manage → Plugins**.
+2. Enable QQ / NapCat under **Manage → Extension Hub → Installed**.
 3. If NapCat runs outside the container, use a host or NAS address reachable from the container for `NAPCAT_HOST` and `NAPCAT_PORT`.
 
 The built-in QQ plugin does not require a manually entered DiceFrame Bot API Token. DiceFrame generates and persists it. An external MaiBot bridge copies the value from **Manage → Settings → Bot API**.

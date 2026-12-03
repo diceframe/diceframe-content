@@ -2,9 +2,9 @@
 
 中文 | [English](../en/plugin-development.md)
 
-本指南定义 DiceFrame 插件的通用包结构、manifest 标准、配置规则和各类插件的扩展边界。当前真正可用的是聊天桥接、Bot Bridge 命令/Hook/渲染扩展、内容包（包括只读地图定义、地点、图标和底图）、可选音色预设、安全主题变量与结构化工具。导入导出和通用 Provider 插件目前只有类型占位；TTS 已由核心提供浏览器、OpenAI 兼容和 GPT-SoVITS 适配器。
+本指南定义 DiceFrame 插件的通用包结构、manifest 标准、配置规则和各类插件的扩展边界。当前真正可用的是聊天桥接、Bot Bridge 命令/Hook/渲染扩展、内容包（包括只读地图定义、地点、图标和底图）、可选音色预设、v2 主题变量与 v3 全样式主题、结构化工具。导入导出和通用 Provider 插件目前只有类型占位；TTS 已由核心提供浏览器、Edge TTS、OpenAI 兼容、GPT-SoVITS 和本地离线 Kokoro 适配器。
 
-**重要：只有“当前支持状态”标为“已支持”或“部分支持”的能力，照本文开发后才会真实生效。标为“预留”的类型在开发目录中只能被识别和展示，不会接入对应业务流程，插件商店也不允许安装。插件 README 必须如实说明当前作用。**
+**重要：只有“当前支持状态”标为“已支持”或“部分支持”的能力，照本文开发后才会真实生效。标为“预留”的类型在开发目录中只能被识别和展示，不会接入对应业务流程，市场也不允许安装。插件 README 必须如实说明当前作用。**
 
 ## 1. 插件系统目标
 
@@ -13,7 +13,7 @@ DiceFrame 插件不只面向机器人接入。长期目标是让社区可以通�
 - 聊天桥接：QQ/NapCat、Discord、Telegram 等。
 - Bot Bridge 扩展：新增命令、修改回复、替换文字/图片/卡片展示。
 - 内容包：规则、世界模板、角色模板、NPC、道具、法术、职业，以及可选的地图定义和素材。
-- 主题：基于 v2 语义 token 的色板、字体、圆角和阴影风格包。
+- 主题：基于 v2 语义 token 的色板、字体、圆角和阴影风格包，或 v3 完整样式表与声明式文案/布局。
 - 导入导出：SillyTavern/酒馆角色卡、世界书、Lorebook 等格式转换。
 - Provider：LLM、Embedding、TTS、图片生成等外部服务接入。
 - 工具：批量校验、备份、转换、生成器等辅助功能。
@@ -25,7 +25,7 @@ DiceFrame 插件不只面向机器人接入。长期目标是让社区可以通�
 | 聊天桥接 | `channel-adapter` | 已支持进程托管、配置、启停、HTTP API 调用 |
 | Bot Bridge 扩展 | `bot-extension` | 已支持命令拦截、消息/结果 Hook、文字/图片/卡片渲染和失败回退 |
 | 内容包 | `content-pack` | 已支持规则、世界模板、内容目录和只读地图贡献，支持把部分内容导入用户角色卡库/世界书 |
-| 主题 | `theme` | 已支持选择和加载 v2 语义 token 主题 |
+| 主题 | `theme` | 已支持 v2 语义 token 主题，以及需要 `theme.style` 权限的 v3 全样式主题 |
 | 音色预设 | `voice-pack` | 可选：OpenAI 兼容 voice ID，以及 GPT-SoVITS 参考 WAV/提示文本 |
 | 导入导出 | `import-export` | 预留：尚无统一导入导出任务 API，商店不允许安装 |
 | Provider | `provider` | 预留：尚无 Provider 注册运行时，商店不允许安装 |
@@ -84,6 +84,10 @@ README_CN.md
 |------|------|------|------|
 | Starter Content | `plugins/examples/starter-content` | `content-pack` | 规则、世界模板、角色模板、NPC、道具、法术、职业 |
 | Paper Theme | `plugins/examples/paper-theme` | `theme` | 安全的 v2 语义 token 主题 |
+| Tactical HUD Theme | `plugins/examples/tactical-hud-theme` | `theme` | v3 全样式表 + 声明式 copy/layout |
+| Pixel Quest Theme | `plugins/examples/pixel-quest-theme` | `theme` | v3 像素风全样式表 + 声明式 copy/layout |
+| Comic Ink Theme | `plugins/examples/comic-ink-theme` | `theme` | v3 漫画分镜全样式表 + 声明式 copy/layout |
+| Synthwave Theme | `plugins/examples/synthwave-theme` | `theme` | v3 合成波全样式表 + 声明式 copy/layout |
 | Echo Tool | `plugins/examples/echo-tool` | `tool` | 进程握手、工具注册、JSON 参数与结构化结果 |
 | Bridge Customizer | `plugins/examples/bridge-customizer` | `bot-extension` | 自定义命令、结果 Hook、QQ 图片渲染 |
 
@@ -99,7 +103,7 @@ README_CN.md
 python scripts\package_plugin.py plugins\my-content-pack --overwrite
 ```
 
-生成的 `.dfplugin` 位于 `dist/plugins/`，可在 WebUI “管理 → 插件 -> 安装插件”中安装测试。开发时也可以把目录放到仓库的 `plugins/<id>/`，然后点击“重新扫描本地目录”。
+生成的 `.dfplugin` 位于 `dist/plugins/`，可在 WebUI “管理 → 扩展中心 → 已安装”中安装测试。开发时也可以把目录放到仓库的 `plugins/<id>/`，然后点击“重新扫描本地目录”。
 
 打包脚本会复用宿主的 manifest、schema、权限和贡献资源校验，并拒绝 `__pycache__`、日志、数据库、符号链接和不安全路径。
 
@@ -133,8 +137,8 @@ python scripts\package_plugin.py plugins\my-content-pack --overwrite
 - `config_schema`：配置 schema 文件路径，必须位于插件目录内；默认 `config.schema.json`。
 - `contributes`：声明型插件提供的资源清单。路径必须位于插件目录内，可使用 glob；启用插件后才会注册。
 - `capabilities`：声明插件提供的业务能力，例如群聊、私聊、提交行动。只声明实际提供的能力。
-- `permissions`：声明插件需要的宿主能力。宿主会校验未知权限，并在“管理 → 插件”中的插件详情展示。未填写时宿主会按插件类型和配置字段推导基础权限，但对外发布插件建议显式填写。
-- `docs`：插件目录内说明文档路径（如 `README_CN.md`）。该文档会在“管理 → 插件”中的插件详情的「说明」页签中展示（轻量 Markdown：标题、列表、加粗、行内代码）。建议用中文写清楚：插件是什么、怎么启用、怎么使用；没有该字段时前端不显示「说明」页签。
+- `permissions`：声明插件需要的宿主能力。宿主会校验未知权限，并在“管理 → 扩展中心 → 已安装”的插件详情展示。未填写时宿主会按插件类型和配置字段推导基础权限，但对外发布插件建议显式填写。
+- `docs`：插件目录内说明文档路径（如 `README_CN.md`）。该文档会在“管理 → 扩展中心 → 已安装”的插件详情「说明」页签中展示（轻量 Markdown：标题、列表、加粗、行内代码）。建议用中文写清楚：插件是什么、怎么启用、怎么使用；没有该字段时前端不显示「说明」页签。
 
 允许的 `plugin_type`：
 
@@ -164,6 +168,7 @@ ruleset-runtime
 | `content.read` | 注册和读取内容包资源 |
 | `content.import` | 由用户主动导入内容到角色卡库或世界书 |
 | `theme.tokens` | 注册主题 CSS 变量 |
+| `theme.style` | 注入 v3 全样式主题的已声明样式表与资源（高信任能力） |
 | `voice.assets` | 注册语音音色描述、试听和参考音频 |
 | `map.assets` | 注册地图地点和素材资源 |
 | `tool.execute` | 注册并执行结构化工具调用 |
@@ -179,7 +184,7 @@ ruleset-runtime
 - 进程型插件只继承启动所需的安全系统变量，不继承 DiceFrame 主进程中的其他密钥；需要 `diceframe.http` 时，宿主自动生成并注入该插件独有的内部 Token，而不是共享全局 Bot Token。
 - 声明型插件资源只能注册插件目录内的安全路径；插件资产 URL 只能访问已声明贡献文件。
 - 内容包导入是复制到用户数据，不会让用户数据继续引用插件文件。
-- 主题插件只允许 CSS 变量，不允许脚本、组件或任意 CSS 注入。
+- v2 主题插件只允许 CSS 变量；v3 主题还必须声明 `theme.style`，只注入包内已声明的样式表和被动资源，并在安装时校验路径、大小、引用与 SVG。两种主题都不允许脚本或 Vue 组件。
 
 当前还没有完整代码沙箱。带 `entrypoint` 的进程型插件本质上会在本机启动独立进程，所以只应安装可信来源的插件；环境变量隔离和权限声明能减少误暴露，但不等于操作系统级沙箱。
 
@@ -342,7 +347,7 @@ content/
   spells/
 ```
 
-当前宿主已支持 `rules`、`world_templates`、`character_templates`、`npcs`、`items`、`spells`、`classes`、`map_definitions`、`map_locations`、`map_icons`、`map_backgrounds` 贡献注册。启用内容包后，插件规则会出现在“内容 → 规则”列表中，插件世界模板会出现在“总览 → 创建新冒险”的世界模板列表中；角色模板、NPC、道具、法术和职业会出现在插件“管理 → 插件”的“内容包”目录中，也可通过 `/api/plugins/content` 查询；地图贡献由游玩页地图直接消费。目录中的插件内容保持只读，卸载或停用插件后不再出现在列表里；用户主动导入普通内容时会复制一份到自己的角色卡库或世界书，之后不再依赖原插件文件。
+当前宿主已支持 `rules`、`world_templates`、`character_templates`、`npcs`、`items`、`spells`、`classes`、`map_definitions`、`map_locations`、`map_icons`、`map_backgrounds` 贡献注册。启用内容包后，插件规则会出现在“内容 → 规则”列表中，插件世界模板会出现在“总览 → 创建新冒险”的世界模板列表中；角色模板、NPC、道具、法术和职业会出现在“管理 → 扩展中心 → 内容包”页签中，也可通过 `/api/plugins/content` 查询；地图贡献由游玩页地图直接消费。目录中的插件内容保持只读，卸载或停用插件后不再出现在列表里；用户主动导入普通内容时会复制一份到自己的角色卡库或世界书，之后不再依赖原插件文件。
 
 冒险头图资产通过 `scene_images` 注册，与 `portraits` 一样属于内容包的声明型图片贡献。
 
@@ -410,7 +415,7 @@ content/
 - `content/rules/*.json` 必须是 DiceFrame 规则模板，建议显式填写 `rule_id` 和 `rule_name`。
 - `content/worlds/*.json` 必须是 DiceFrame 世界模板，建议显式填写 `world_id`、`world_name`、`default_rule` 和 `language`。
 - 内置规则/世界模板优先于插件资源；插件不要使用与内置资源相同的 ID。
-- 角色模板可从“管理 → 插件”中的插件详情导入角色卡库；NPC、道具、法术、职业可导入指定世界书。
+- 角色模板可从“管理 → 扩展中心 → 已安装”的插件详情导入角色卡库；NPC、道具、法术、职业可导入指定世界书。
 - 内容目录不会自动写入用户角色卡库或世界书，必须由用户主动导入；但用户用包内世界/规则创建冒险时，模板及其默认头图会按上述契约进入新存档。
 - 内容包不得写运行时数据。
 
@@ -515,7 +520,7 @@ python scripts/audit_rules.py --strict
 
 ### 7.3 主题插件
 
-主题插件是声明型插件，适用于色板、字体、圆角和阴影。当前只支持主题契约 v2；未声明 `"schema_version": 2` 的旧主题不会被加载，也不会进行旧变量映射。
+主题插件是声明型插件，不需要 `entrypoint`，通过 `contributes.theme` 或 `contributes.themes` 注册一个或多个主题 JSON。当前同时支持 v2 和 v3 契约；未声明 `schema_version: 2/3` 的旧主题不会被加载，也不会进行旧变量映射。启用主题插件后，可在 WebUI“管理 → 扩展中心 → 主题”选择主题；选择结果保存在当前浏览器。
 
 建议目录：
 
@@ -524,9 +529,9 @@ theme/
   theme.json
 ```
 
-当前宿主可以通过 `contributes.theme` 或 `contributes.themes` 注册主题描述文件。启用主题插件后，可在 WebUI “管理 → 插件 -> 主题”选择主题；选择结果保存在当前浏览器。
+#### v2：语义 token 主题
 
-`theme/theme.json` 示例：
+适用于色板、字体、圆角和阴影。`theme/theme.json` 示例：
 
 ```json
 {
@@ -559,9 +564,21 @@ theme/
 - 只接受宿主白名单中的 `--df-*` 语义 token。旧的 `--page`、`--panel`、`--gold` 等变量不会映射。
 - 色彩：`--df-canvas`、`--df-canvas-glow`、`--df-surface-1/2/3`、`--df-surface-raised`、`--df-control-bg`、`--df-border`、`--df-border-soft`、`--df-focus`、`--df-accent`、`--df-accent-strong`、`--df-interactive`、`--df-interactive-strong`、`--df-success`、`--df-success-strong`、`--df-warning`、`--df-danger`、`--df-danger-strong`、`--df-info`、`--df-text`、`--df-text-secondary`、`--df-text-muted`、`--df-on-accent`、`--df-hover`。
 - 其他：`--df-font-title/body/mono`、`--df-shadow`、`--df-shadow-strong`、`--df-radius-sm/md/lg`。
-- 值会按 token 类型校验；未知变量、非法颜色、危险声明和 `url()` 都会被忽略。主题不能注入脚本、组件、布局或任意 CSS。
-- 当前不允许主题提供背景图。如果未来开放，只会通过宿主校验的插件资源引用实现，不会允许任意 `url()` CSS 注入。
+- 值会按 token 类型校验；未知变量、非法颜色、危险声明和 `url()` 都会被忽略。v2 不能注入脚本、组件、布局或自定义 CSS，也不能提供背景图。
 - 主题应同时验证亮色/暗色的文本对比度、焦点态和禁用态。
+
+#### v3：全样式主题
+
+`schema_version: 3` 是完整主题契约，manifest 必须声明 `theme.style` 权限。主题 JSON 可额外声明 `styles`（插件包内相对 `.css` 路径，最多 8 个、每个不超过 1 MB）。
+
+- 样式表只在用户选中该主题时注入，可覆盖应用内任意界面。
+- 样式表引用的纹理、字体等资源必须通过 `contributes.theme_assets` 的 glob 声明（如 `theme/*.svg`），且只能以相对路径引用同包已声明资源。`@import`、外链、`data:`、绝对路径、父目录跳出与反斜杠转义在安装时拒绝。
+- 允许 `.css`、`.svg`、常见位图与字体格式，单文件不超过 2 MB、单插件资源总量不超过 16 MB。只有声明过的资源才能通过 `/api/plugins/assets/<plugin_id>/...` 同源访问；SVG 需通过被动图形校验（禁脚本、事件属性、外部引用与活动嵌入），并以 CSP sandbox 返回。
+- v3 还支持不执行主题脚本的声明式扩展：`copy` 只能覆盖宿主显式开放的总览装饰文案（当前为 `overviewTitle`、`overviewSubtitle`、`archiveStats`），必须是最多 300 字符的纯字符串，不接受插值、链接、复数或 HTML 语法；授权、隐私、安全、确认、删除、安装与费用等键始终由宿主保留。`layout` 只能对宿主白名单区块声明 `hide` 与 `order`：hero 与 library 承载新建、加入、重试与存档管理，只允许排序、不允许隐藏；guide / featured / stats 可隐藏可排序。非法声明在安装时失败关闭。
+- 完整样式表与主应用同源，属于高信任能力，可能遮挡或伪装控件。宿主不会转发凭据，也不会允许主题请求未声明资源；v3 更新采用仅提示策略而非自动更新。可用 `#/overview?df_theme=safe` 以免加载插件主题的方式启动并恢复。
+- 主题能力不包含 JavaScript 或 Vue 组件；发布到市场仍需按 artifact 哈希审核。
+
+样板见 `plugins/examples/tactical-hud-theme/`（战术 HUD）、`pixel-quest-theme/`（像素风）、`comic-ink-theme/`（漫画分镜）和 `synthwave-theme/`（合成波落日），均为 v3 全样式表 + copy/layout；`paper-theme/` 是 v2 变量主题。
 
 ### 7.4 内容包中的地图贡献
 
@@ -638,7 +655,7 @@ maps/
 
 ### 7.5 音色预设插件
 
-`voice-pack` 是无进程的声明型插件，通过现有插件商店安装。用户界面称其为“音色预设”，它不是使用本地 TTS 的必要条件。用户可以直接填写 OpenAI 兼容服务已有的 `voice_id`，或在“管理 → 设置 → 模型配置 → 我的音色”保存个人 GPT-SoVITS 参考 WAV/文本。预设只提供可选的一键配置、说明和小型试听/参考音频，不重复打包 GPT-SoVITS、Kokoro 等基础模型，也不负责安装 Python/CUDA 环境。
+`voice-pack` 是无进程的声明型插件，通过扩展中心的市场安装。用户界面称其为“音色预设”，它不是使用本地 TTS 的必要条件。用户可以直接填写 OpenAI 兼容服务已有的 `voice_id`，或在“管理 → 设置 → 模型配置 → 我的音色”保存个人 GPT-SoVITS 参考 WAV/文本。预设只提供可选的一键配置、说明和小型试听/参考音频，不重复打包 GPT-SoVITS、Kokoro 等基础模型，也不负责安装 Python/CUDA 环境。
 
 ```json
 {
@@ -675,16 +692,16 @@ GPT-SoVITS 音色描述示例：
 }
 ```
 
-OpenAI 兼容服务的音色预设不需要参考音频，改为声明 `"engine": "openai-compatible"` 和服务实际接受的 `"voice_id"`。所有音色必须声明 `license` 和 `consent: true`；这表示作者确认有权分发音色描述、试听及参考音频。GPT-SoVITS 的 `reference_audio` 必须是 WAV，所有音频路径都必须同时出现在 `contributes.voice_assets` 中。
+OpenAI 兼容服务的音色预设不需要参考音频，改为声明 `"engine": "openai-compatible"` 和服务实际接受的 `"voice_id"`；其他可用引擎值为 `gpt-sovits`、`edge-tts` 和 `local-kokoro`（内置 Kokoro 使用 `kokoro:<speaker>` 形式的 Voice ID）。所有音色必须声明 `license` 和 `consent: true`；这表示作者确认有权分发音色描述、试听及参考音频。GPT-SoVITS 的 `reference_audio` 必须是 WAV，所有音频路径都必须同时出现在 `contributes.voice_assets` 中。
 
 基础模型与训练权重不得塞进音色预设；当前插件包仍受 20 MB 上限保护。个人 GPT-SoVITS 音色支持两种参考来源：上传到 DiceFrame 的 WAV 适合同机、共享文件系统服务；“TTS 服务端可见路径”适合容器或远程主机。也可以使用 OpenAI 兼容 HTTP 接口，把原生模型和音色完全交给 AllTalk 等上游服务管理。
 
-从开源音色选择、授权记录、本地打包到插件商店投稿的完整步骤，见 [音色预设发布指南](voice-pack-publishing.md)。仓库内的 `plugins/examples/kokoro-zh-voice-presets` 是一个不携带权重和音频的轻量示例。
+从开源音色选择、授权记录、本地打包到市场投稿的完整步骤，见 [音色预设发布指南](voice-pack-publishing.md)。仓库内的 `plugins/examples/kokoro-zh-voice-presets` 是一个不携带权重和音频的轻量示例。
 
 ## 7.6 仍未达成的插件能力
 
 - 内容包资源已经支持导入用户角色卡库/世界书，但还没有直接进入运行中游戏流程的自动消费机制。
-- 主题插件还不能注入 Vue 组件、布局或任意 CSS 文件。
+- v3 主题可以注入审核过的样式表、声明式文案与区域布局，但仍不能注入 Vue 组件、脚本或未声明的任意资源。
 - 内容包地图还没有编辑器、图层管理和实时协同；游玩页地图保持只读。
 - `import-export` 还没有统一导入导出任务 API。
 - `provider` 还没有统一 Provider 注册和选择 UI。
@@ -732,7 +749,7 @@ def echo(arguments, context):
 runtime.run()
 ```
 
-宿主会校验工具名、输入 Schema、协议版本和返回对象。单次调用默认超时 30 秒，单条请求或响应上限 256 KB；标准输出只能发送协议消息，日志必须写入标准错误。用户可以在“管理 → 插件 → 工具”查看正在运行的工具并手动测试。HTTP 调用入口为 `GET /api/plugins/tools` 和 `POST /api/plugins/tools/{plugin_id}/{tool_name}`，写调用需要确认头。
+宿主会校验工具名、输入 Schema、协议版本和返回对象。单次调用默认超时 30 秒，单条请求或响应上限 256 KB；标准输出只能发送协议消息，日志必须写入标准错误。用户可以在“管理 → 扩展中心 → 工具”查看正在运行的工具并手动测试。HTTP 调用入口为 `GET /api/plugins/tools` 和 `POST /api/plugins/tools/{plugin_id}/{tool_name}`，写调用需要确认头。
 
 要求：
 
@@ -792,11 +809,11 @@ runtime.run()
 
 仍在跟进（截至本文档更新）：角色卡回写桥与只读冒险图投影尚未开放；首个完整样例（Fabula Ultima 插件包）在准备中。协议与能力位的权威描述见主仓库 `docs/ARCHITECTURE_CN.md` 的外部规则运行时章节。
 
-## 8. 商店收录
+## 8. 市场收录
 
 官方社区索引仓库为 `https://github.com/diceframe/diceframe-plugins`。作者通过 Issue 模板提交插件 ID 和公开仓库地址；机器人读取最新正式 GitHub Release，自动检查后在投稿 Issue 中给出收录结果。
 
-DiceFrame 安装时重新解析最新 Release，并下载它所指向的完整 Git commit 源码快照，而不是会变化的 `main` 分支。声明型插件在权限不扩大时，打开插件商店时自动检查并提示，由用户确认后更新；带入口的进程型插件只提示更新；权限或运行方式变化会暂停更新并要求重新审核。
+DiceFrame 安装时重新解析最新 Release，并下载它所指向的完整 Git commit 源码快照，而不是会变化的 `main` 分支。声明型插件在权限不扩大时，打开市场时自动检查并提示，由用户确认后更新；带入口的进程型插件只提示更新；权限或运行方式变化会暂停更新并要求重新审核。
 
 `trust_level` 只表示来源：`official` 是 DiceFrame 官方维护，`community` 是社区投稿。任何等级都不等于安全担保，进程型插件仍能以当前用户权限运行代码。完整流程见 [插件索引与审核规则](plugin-registry.md)。
 
@@ -862,7 +879,7 @@ python scripts\package_plugin.py plugins\my-plugin --overwrite
 | 未知插件权限 | `permissions` 中写了宿主不认识的值 | 使用本文列出的权限 |
 | contributes 路径越界 | `contributes` 使用绝对路径或 `..` | 只引用插件目录内文件 |
 | 插件包包含多个 plugin.json | `.dfplugin` 混入多个插件目录 | 一个文件只打一个插件 |
-| 声明型插件启用后没显示内容 | `enabled` 仍是 false，或 `contributes` glob 没匹配到文件 | 在“管理 → 插件”中的插件详情启用，并检查路径大小写 |
+| 声明型插件启用后没显示内容 | `enabled` 仍是 false，或 `contributes` glob 没匹配到文件 | 在“管理 → 扩展中心 → 已安装”的插件详情启用，并检查路径大小写 |
 | 进程型插件启动失败 | `entrypoint` 命令错误或依赖缺失 | 先在本地用同一命令运行，确认退出码和日志 |
 # Content V2 参考
 

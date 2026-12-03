@@ -79,5 +79,5 @@ Extensions control chat commands and presentation only. Character state, rolls, 
 - NapCat/QQ uses the shared client, store, command matching, and presenters. Rich cards, direct messages, and platform synchronization remain in the QQ adapter.
 - The shared core and QQ/NapCat now support Chinese and English player-facing commands, help, and primary responses.
 - Presenter command text accepts `command_prefix`; QQ displays platform mentions, while generic examples use `跑团` for Chinese and `/df` for English.
-- **Manage → Plugins** supports `.dfplugin` installation, local rescanning, and uninstall. Package standards are documented in [plugin-development.md](plugin-development.md).
+- **Manage → Extension Hub → Installed** supports `.dfplugin` installation, local rescanning, and uninstall. Package standards are documented in [plugin-development.md](plugin-development.md).
 - Bot Bridge extensions support `before_message`, `after_result`, and `render` in QQ/NapCat and the external MaiBot bridge.

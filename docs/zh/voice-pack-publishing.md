@@ -17,7 +17,7 @@ DiceFrame 的 `voice-pack` 是“音色预设”，不是 TTS 引擎安装包。
 
 ## 推荐目录
 
-公开商店要求一个插件独占一个 GitHub 仓库，并且仓库根目录就是插件根目录：
+公开市场要求一个插件独占一个 GitHub 仓库，并且仓库根目录就是插件根目录：
 
 ```text
 my-voice-presets/
@@ -77,7 +77,7 @@ OpenAI 兼容预设只需 JSON；GPT-SoVITS 才需要把已授权的 WAV/试听�
 python scripts\package_plugin.py C:\path\to\my-voice-presets --overwrite
 ```
 
-生成的 `.dfplugin` 可在“管理 → 插件 → 本地安装”中选择。至少完成以下测试：
+生成的 `.dfplugin` 可在“管理 → 扩展中心 → 已安装 → 本地安装”中选择。至少完成以下测试：
 
 1. 包能够安装、启用和卸载。
 2. 设置页的音色列表显示名称、语言和正确引擎。
@@ -85,9 +85,9 @@ python scripts\package_plugin.py C:\path\to\my-voice-presets --overwrite
 4. 服务未启动、Voice ID 不存在时，页面给出可理解的错误且不影响游戏。
 5. 包内没有模型权重、`.env`、Token、Cookie、本机绝对路径、日志或用户录音。
 
-`.dfplugin` 只用于本地或离线分享；官方商店不会要求作者上传它。
+`.dfplugin` 只用于本地或离线分享；扩展中心市场不会要求作者上传它。
 
-## 发布到插件商店
+## 发布到扩展中心市场
 
 1. 把插件放进独立、公开的 GitHub 仓库，检查根目录结构和 `repository_url`。
 2. 提交代码并创建与 `plugin.json.version` 对应的 Git tag，例如 `v1.0.0`。
@@ -99,7 +99,7 @@ python scripts\package_plugin.py C:\path\to\my-voice-presets --overwrite
 
 ## 后续更新
 
-保持插件 ID、仓库和权限不变时，只需更新三段式版本号，创建新 tag 和正式 Release。商店会从最新 Release 解析固定提交，并在用户确认后更新。增加权限、更换仓库、转移所有权或改成带进程的插件时，必须重新投稿审核。
+保持插件 ID、仓库和权限不变时，只需更新三段式版本号，创建新 tag 和正式 Release。市场会从最新 Release 解析固定提交，并在用户确认后更新。增加权限、更换仓库、转移所有权或改成带进程的插件时，必须重新投稿审核。
 
 ## Kokoro 示例
 
