@@ -39,11 +39,13 @@ docker compose up -d
 默认 Compose 和 `latest` 标签只跟随正式版。预览版同样提供 GHCR 与 Docker Hub 镜像，但必须显式指定完整版本标签，不会覆盖 `latest`：
 
 ```bash
-docker pull ghcr.io/diceframe/diceframe:2.3.0-beta.1
-docker pull falconku/diceframe:2.3.0-beta.1
+docker pull ghcr.io/diceframe/diceframe:4.0.1-beta.1
+docker pull falconku/diceframe:4.0.1-beta.1
 ```
 
-需要向量记忆时，3.3.0 起首选**内置本地模型**：在**管理 → 设置 → 模型**里直接下载启用，容器内即可推理，不依赖任何外部服务（Ollama 也不再需要）。要继续使用外部 Embedding 服务商时，先在**管理 → 设置 → 模型接口**保存地址、密钥和模型目录，再到**模型配置**启用向量记忆、选择该服务商/模型，按需设置最大输入并测试连接。Docker 内的 Ollama 服务商地址可使用 `http://host.docker.internal:11434` 或其他可达的宿主机地址；容器内的 `127.0.0.1` 指容器自身。本地服务商密钥可留空，AI 能力通过 WebUI 配置，不再使用旧向量环境变量。
+需要向量记忆时，3.3.0 起首选**内置本地模型**：在**管理 → 设置 → 模型配置**里直接下载启用，容器内即可推理，不依赖任何外部服务（Ollama 也不再需要）。要继续使用外部 Embedding 服务商时，先在**管理 → 设置 → 模型接口**保存地址、密钥和模型目录，再到**模型配置**启用向量记忆、选择该服务商/模型，按需设置最大输入并测试连接。Docker 内的 Ollama 服务商地址可使用 `http://host.docker.internal:11434` 或其他可达的宿主机地址；容器内的 `127.0.0.1` 指容器自身。本地服务商密钥可留空，AI 能力通过 WebUI 配置，不再使用旧向量环境变量。
+
+需要本地语音时，在**管理 → 设置 → 模型配置**把语音模型切到“本地离线多音色（Kokoro · 按需下载）”。权重约 180 MB，不随镜像发布，会下载到挂载的 `data/` 目录；下载完成后如果显示“待装运行时”，点“一键安装离线运行时”安装 sherpa-onnx，托管 Docker 会自动装进容器运行时，无需手动 `pip`。因此容器需要能访问 Hugging Face 或镜像，以及 Python 包源；语音推理仍在容器内完成，不需要额外服务或地址。外部 Kokoro-FastAPI 等方案仍可使用，配置方式见[语音功能](voice.md)。
 
 启动后打开：
 
@@ -96,7 +98,7 @@ Docker 版主服务仍然使用内置插件宿主。启用 QQ 插件时，Bot �
 推荐流程：
 
 1. 先启动 WebUI：`docker compose up -d`
-2. 在“管理 → 插件”启用 `QQ / NapCat`
+2. 在“管理 → 扩展中心 → 已安装”启用 `QQ / NapCat`
 3. 如果 NapCat 不在容器内，填写宿主机或 NAS 上可从容器访问的 `NAPCAT_HOST` / `NAPCAT_PORT`
 
 内置 QQ 插件不需要填写 DiceFrame Bot API Token，服务会自动生成并持久化。外部 MaiBot Bridge 可在 WebUI 的“管理 → 设置 → Bot API”复制 Token。

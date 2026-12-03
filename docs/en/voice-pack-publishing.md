@@ -77,7 +77,7 @@ Run this from the DiceFrame repository:
 python scripts\package_plugin.py C:\path\to\my-voice-presets --overwrite
 ```
 
-Install the resulting `.dfplugin` under **Manage → Plugins → Local Install**, then verify:
+Install the resulting `.dfplugin` under **Manage → Extension Hub → Installed → Local Install**, then verify:
 
 1. Install, enable, disable, and uninstall all work.
 2. Voice names, languages, and engines appear correctly.
@@ -87,7 +87,7 @@ Install the resulting `.dfplugin` under **Manage → Plugins → Local Install**
 
 The `.dfplugin` is for local or offline distribution. The public store does not require authors to upload it.
 
-## Publish to the plugin store
+## Publish to the extension Market
 
 1. Put the plugin in its own public GitHub repository and verify the root layout and `repository_url`.
 2. Commit the files and create a Git tag matching `plugin.json.version`, such as `v1.0.0`.
