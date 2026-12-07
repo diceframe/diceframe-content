@@ -1,3 +1,11 @@
+# 🏅 Hall of Honors · Commemorative Badge Events
+
+DiceFrame regularly hosts commemorative badge campaigns (community events, milestone celebrations, contributor honors, and more). Collect badges in your showcase cabinet and pin your favorite during play.
+
+👉 **[Open Hall of Honors to view active campaigns & claim](#/settings?section=honors)** (*Management → Settings → Hall of Honors*), or visit the [official honors page](https://diceframe.com/en/honors) for the showcase wall and active redemptions.
+
+---
+
 # 📋 DiceFrame Quick Guide
 
 ## 📖 Website and documentation
