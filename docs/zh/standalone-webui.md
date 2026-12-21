@@ -19,6 +19,8 @@ DiceFrame 默认由后端同时提供 WebUI，桌面版、Windows 打包版和 D
 
 如果静态 WebUI 使用 HTTPS，浏览器会阻止它调用普通 HTTP 后端。仅给静态页面启用 HTTPS 不够，后端也必须是 HTTPS。
 
+> **提示**：当前默认同源后端已切换为新一代 V3 界面（`frontend-v3/`），而静态独立部署的 `npm run build:standalone` 构建脚本目前仍位于 `frontend-v2/` 目录，待 V3 独立构建接入后迁移。
+
 ## 方式一：Cloudflare Pages
 
 连接 DiceFrame GitHub 仓库后，使用以下构建设置：
@@ -47,7 +49,7 @@ npm run build:standalone
 
 后端必须明确允许独立 WebUI 的 Origin。Origin 只包含协议、域名和可选端口，不包含路径。
 
-推荐先打开后端自带的 WebUI，在 **管理 → 设置 → 分享地址 → 独立前端跨域白名单** 中填写：
+推荐先打开后端自带的 WebUI，在 **系统 → 设置 → 联机与集成 → 独立前端跨域白名单** 中填写：
 
 ```text
 https://diceframe.pages.dev
@@ -61,7 +63,7 @@ https://diceframe.pages.dev
 TRPG_WEB_CORS_ORIGINS=https://diceframe.pages.dev,https://play.example.com
 ```
 
-环境变量优先于 WebUI 配置；修改后需要重启 DiceFrame，“管理 → 设置 → 分享地址”中的白名单会显示为只读。请填写实际前端 Origin，不要填写后端地址，不要添加路径，也不要使用 `*`。
+环境变量优先于 WebUI 配置；修改后需要重启 DiceFrame，**系统 → 设置 → 联机与集成** 中的白名单会显示为只读。请填写实际前端 Origin，不要填写后端地址，不要添加路径，也不要使用 `*`。
 
 ## 第一次连接
 

@@ -120,6 +120,7 @@ Known types are `channel-adapter`, `bot-extension`, `content-pack`, `theme`, `vo
 | `map.assets` | Register map locations and static assets |
 | `tool.execute` | Register and execute structured tool calls |
 | `bot.extend` | Extend Bot Bridge commands, processing, and presentation |
+| `ruleset.execute` | Participate in authoritative character building and rules resolution as an external ruleset runtime (`ruleset-runtime` plugin) |
 
 ## 6.1 Security Boundaries
 
@@ -186,7 +187,7 @@ The restricted schema uses an object root with `properties`. Supported field typ
 
 ### 7.1 Channel Adapters
 
-Channel adapters connect QQ/NapCat, MaiBot, Discord, Telegram, or another chat stream and require an `entrypoint`. They call DiceFrame with `X-Bot-Token`. Managed plugins receive their own generated token through `TRPG_BOT_TOKEN`; an external bridge uses the global value copied from Manage → Settings → Bot API.
+Channel adapters connect QQ/NapCat, MaiBot, Discord, Telegram, or another chat stream and require an `entrypoint`. They call DiceFrame with `X-Bot-Token`. Managed plugins receive their own generated token through `TRPG_BOT_TOKEN`; an external bridge uses the global value copied from **System → Settings → Online & Integrations → Bot API**.
 
 Recommended modules:
 
@@ -391,7 +392,7 @@ Missing `initial` or a missing skill bonus table surface as warnings (advisory b
 
 ### 7.3 Themes
 
-Themes are declarative plugins with no `entrypoint`. They register one or more theme JSON files through `contributes.theme` or `contributes.themes`. Both v2 and v3 contracts are supported; themes without `schema_version: 2/3` are ignored and legacy variables are not mapped. Once enabled, select the theme under **Manage → Extension Hub → Themes**; the selection is stored in the current browser.
+Themes are declarative plugins with no `entrypoint`. They register one or more theme JSON files through `contributes.theme` or `contributes.themes`. Both v2 and v3 contracts are supported; themes without `schema_version: 2/3` are ignored and legacy variables are not mapped. Once enabled, select the theme under **System → Plugins → Themes & Skins** or **System → Settings → Appearance & Language**; the selection is stored in the current browser.
 
 Suggested layout:
 
@@ -458,7 +459,7 @@ Map resource IDs are namespaced by content pack. The map is read-only; only the 
 
 ### 7.5 Voice Presets
 
-`voice-pack` is a declarative, process-free plugin shown as a “Voice Preset” in the store. It is never required for local TTS: users can enter an upstream OpenAI-compatible `voice_id` directly or save a personal GPT-SoVITS reference WAV/transcript under Manage → Settings → Model Routing → My voices. A preset only adds optional one-click metadata and small preview/reference recordings; it does not duplicate GPT-SoVITS, Kokoro, or other base models and never installs Python/CUDA environments.
+`voice-pack` is a declarative, process-free plugin shown as a “Voice Preset” in the store. It is never required for local TTS: users can enter an upstream OpenAI-compatible `voice_id` directly or save a personal GPT-SoVITS reference WAV/transcript under **System → Settings → Voice & Narration** (Voice Profiles). A preset only adds optional one-click metadata and small preview/reference recordings; it does not duplicate GPT-SoVITS, Kokoro, or other base models and never installs Python/CUDA environments.
 
 ```json
 {
@@ -522,7 +523,7 @@ def echo(arguments, context):
 runtime.run()
 ```
 
-The host validates names, input schemas, protocol versions, and object results. Calls time out after 30 seconds and each request or response is limited to 256 KB. Standard output is reserved for protocol messages; diagnostics belong on standard error. Running tools can be inspected and manually invoked under **Manage → Extension Hub → Tools**. HTTP consumers use `GET /api/plugins/tools` and confirmed `POST /api/plugins/tools/{plugin_id}/{tool_name}`.
+The host validates names, input schemas, protocol versions, and object results. Calls time out after 30 seconds and each request or response is limited to 256 KB. Standard output is reserved for protocol messages; diagnostics belong on standard error. Running tools can be inspected and manually invoked under **System → Plugins → Plugin Tools**. HTTP consumers use `GET /api/plugins/tools` and confirmed `POST /api/plugins/tools/{plugin_id}/{tool_name}`.
 
 Tools must document inputs, outputs, and side effects. File writes stay inside the provided data directory or a user-selected location. The current runtime is for work that finishes within 30 seconds; long tasks must wait for a future task/progress protocol.
 

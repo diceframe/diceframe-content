@@ -2,7 +2,7 @@
 
 DiceFrame 社区会不定期开放各类纪念勋章活动（主题活动、版本纪念、社区共创等）。获得的勋章可收录至你的纪念陈列柜，并在游玩页佩戴展示。
 
-👉 **[前往「荣誉殿堂」查看当前开放的活动与领取方式](#/settings?section=honors)**（路径：管理 → 设置 → 荣誉殿堂），也可以前往 [官网荣誉页](https://diceframe.com/honors) 查看纪念墙与兑换活动。
+👉 **[前往「荣誉殿堂」查看当前开放的活动与领取方式](#/settings?section=honors)**（路径：系统 → 设置 → 荣誉殿堂），也可以前往 [官网荣誉页](https://diceframe.com/honors) 查看纪念墙与兑换活动。
 
 ---
 
@@ -10,11 +10,11 @@ DiceFrame 社区会不定期开放各类纪念勋章活动（主题活动、版�
 
 ## 📖 官网与文档
 
-您可以在“管理 → 设置 → 关于”打开 [DiceFrame 官网](https://diceframe.com)、[GitHub 项目](https://github.com/diceframe/diceframe)和使用文档。
+您可以在 **系统 → 设置 → 关于与维护** 打开 [DiceFrame 官网](https://diceframe.com)、[GitHub 项目](https://github.com/diceframe/diceframe)和使用文档。
 
 ## 🛟 遇到问题时
 
-游戏内的生成与处理记录可在“日志”页面查看；程序启动、网络和 Docker 问题请同时查看启动终端或容器日志。
+游戏内的生成与处理记录可在 **系统 → 对局对话日志** 页面查看；程序启动、网络和 Docker 问题请同时查看启动终端或容器日志。
 
 提交反馈时，请写明 DiceFrame 版本、运行方式、复现步骤和已经脱敏的错误信息，并通过 [GitHub Issues](https://github.com/diceframe/diceframe/issues) 提交。**请勿上传 API Key、访问密码、Token、私人聊天或完整存档。**
 

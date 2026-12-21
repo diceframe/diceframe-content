@@ -77,7 +77,7 @@ OpenAI 兼容预设只需 JSON；GPT-SoVITS 才需要把已授权的 WAV/试听�
 python scripts\package_plugin.py C:\path\to\my-voice-presets --overwrite
 ```
 
-生成的 `.dfplugin` 可在“管理 → 扩展中心 → 已安装 → 本地安装”中选择。至少完成以下测试：
+生成的 `.dfplugin` 可在 **系统 → 插件** 顶部点击「安装本地插件包」选择安装。至少完成以下测试：
 
 1. 包能够安装、启用和卸载。
 2. 设置页的音色列表显示名称、语言和正确引擎。
@@ -85,9 +85,9 @@ python scripts\package_plugin.py C:\path\to\my-voice-presets --overwrite
 4. 服务未启动、Voice ID 不存在时，页面给出可理解的错误且不影响游戏。
 5. 包内没有模型权重、`.env`、Token、Cookie、本机绝对路径、日志或用户录音。
 
-`.dfplugin` 只用于本地或离线分享；扩展中心市场不会要求作者上传它。
+`.dfplugin` 只用于本地或离线分享；插件市场不会要求作者上传它。
 
-## 发布到扩展中心市场
+## 发布到插件市场
 
 1. 把插件放进独立、公开的 GitHub 仓库，检查根目录结构和 `repository_url`。
 2. 提交代码并创建与 `plugin.json.version` 对应的 Git tag，例如 `v1.0.0`。
