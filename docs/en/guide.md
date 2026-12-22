@@ -6,41 +6,48 @@ Whether you are a GM preparing a new adventure or a player joining the table, th
 
 ## Find your way around
 
-| Navigation | Everyday tasks |
-| --- | --- |
-| Overview | Create an adventure or resume a save. |
-| Play | Enter the current game, describe actions, and view the party, scenes and GM workspace. |
-| Characters | Manage this game's characters and NPCs, the shared card library and the character center. |
-| Content | World lore, Content library, Workshop, Content packages and Rules. |
-| Manage | Memory, Logs, Extension Hub and Settings. |
+DiceFrame ships with the V3 responsive desktop/mobile interface by default. The collapsible left sidebar is organized into three groups, while the top bar offers the `Ctrl/Cmd+K` command palette, quick table switcher, **World Chronicles**, announcements, device QR pairing, language switcher, and appearance drawer:
 
-Content and Manage are groups; the pages above open from them. In **Manage → Settings**, search sits at the top of the sidebar and opens the matching field. On phones, the category list can fold beneath it.
+| Sidebar group | Pages | Everyday tasks |
+| --- | --- | --- |
+| Play | **Overview**, **Play** | Resume recent saves, launch the top **Create Adventure** wizard, and run active tabletop sessions. |
+| Content | **Character Management**, **Lorebook**, **Library**, **Content Packs**, **Rules & Gameplay**, **Creator Studio** | Manage shared character cards and party sheets, browse worlds and lorebooks, install content packs, and author/package projects. |
+| System | **Memory Vault**, **Dialogue Archive**, **Plugins**, **Settings** | Search long-term memory, inspect turn/processing logs, manage runtime plugins, and configure application settings. |
 
-| Settings group | Where to go |
+Under **System → Settings**, configuration is organized into **4 groups / 10 flat sections** with sidebar search, a floating save/discard bar for unsaved edits, and a leave-confirmation prompt so changes are never silently lost.
+
+| Settings group | Sections and coverage |
 | --- | --- |
-| Models and AI | **Model API** saves providers and credentials; **Model Routing** assigns models and contains the folded Advanced generation settings. |
-| Connection and integrations | Network Proxy, Share Address, Bot API; Backend Connection appears in the standalone frontend. |
-| Security and privacy | Access Password and Security, including DiceFrame Hub and privacy. |
-| General | **General** combines interface language, speech, DF Agent and maintenance. **Game** stores new-game defaults. **Appearance** changes themes/backgrounds. **Honors Hall** lights community badges. **About** contains updates and restart controls. These are five separate pages in the same group, not children of General. |
+| Models & AI | **Model API** stores providers and credentials (with built-in presets for DeepSeek, OpenAI, Anthropic, SiliconFlow, Zhipu AI, and Ollama); **Model Routing** assigns main, check-planner, fallback, embedding, TTS, ASR, and image models alongside folded advanced generation & reasoning effort controls. |
+| General | **Gameplay & Assistant** sets new-game defaults and DF Agent budgets; **Voice & Narration** configures TTS voices, voice profiles, offline Kokoro, and ASR recording tests; **Appearance & Language** sets light/dark mode, built-in skins, plugin themes, backgrounds, and UI language. |
+| Network & Security | **Network & Mirrors** manages proxy and GitHub/plugin mirror speed tests; **Online & Integrations** handles share URL, standalone CORS allowlist, Bot API, and tunnel status; **Security & Privacy** handles access password, HTTPS/TLS, device QR pairing, DiceFrame Hub & privacy, and login history. |
+| System | **Honors** lights and manages community badges; **About & Maintenance** provides version updates, rollback, restart, test timeout, runtime log export/cleanup, **Frontend UI Bundle (Hot Update)**, and the temporary fallback link to the frozen legacy V2 interface (`/legacy/`). |
+
+> **Upgrading from the legacy V2 interface**: `/` now defaults to the V3 interface, with a one-time welcome/upgrade notice on first visit. If a workflow hits an unexpected blocker, open **System → Settings → About & Maintenance → Frontend UI Bundle (Hot Update)** and select **Temporarily switch back to Legacy UI (V2)** (`/legacy/`, frozen compatibility snapshot that receives no new features).
 
 For exact configuration behavior, see [AI and interface settings](https://github.com/diceframe/diceframe/blob/main/docs/en/ai-settings.md). These instructions follow the current main branch; older releases may have different menus.
 
 ## First Launch
 
-Start the WebUI and open the address printed in the terminal, normally:
+After starting DiceFrame, a prominent ready-URL banner is printed at the bottom of the terminal, and standalone desktop launches (Windows, macOS, or Linux with a desktop session) open your default browser automatically. The default address is:
 
 ```text
 http://localhost:18000
 ```
 
+> Launcher-managed runs, Docker, SSH, headless Linux, or runs with `--no-browser` / `TRPG_NO_BROWSER=1` skip automatic browser launch; open the address shown at the bottom of the console instead.
+
+- **First-run password setup on localhost**: When opening a fresh instance from `http://localhost:18000` (or `127.0.0.1`) without `TRPG_ACCESS_TOKEN` set, the login page prompts you to set your own access password (or generate a strong one) directly in the browser—no need to hunt through console logs or files for an initial token.
+- **Remote / server first access**: When connecting from a non-loopback address or through a reverse proxy, sign in with the generated token in `data/access_token.txt` or a preconfigured `TRPG_ACCESS_TOKEN`.
+
 ### AI providers and model routing (required, configure in the WebUI)
 
 The model API powers adventure generation, check adjudication, and narration. **Configure it directly in the WebUI—no config files to edit:**
 
-1. Open **Manage → Settings → Model API**, then add the provider name, API format (OpenAI-compatible or Anthropic), Base URL, and API key under AI Providers.
-2. Fetch the provider's model catalog or add supported model IDs manually.
-3. Open **Manage → Settings → Model Routing** and assign a saved provider and model to the main role. Add two fallbacks or assign embedding, TTS, ASR, and image-generation roles when needed.
-4. Save and use the relevant connection-test buttons to verify each service.
+1. Open **System → Settings → Model API**, then pick a preset or enter a provider name, API format (OpenAI-compatible or Anthropic), Base URL, and API key under AI Providers.
+2. Fetch the provider's model catalog or add supported model IDs manually with capability tags (chat / embedding / image / TTS / ASR).
+3. Open **System → Settings → Model Routing** and assign a saved provider and model to the main role. Optionally assign a dedicated check-planner model, fallbacks, embedding, TTS, ASR, and image-generation roles.
+4. Save from the bottom bar and use the connection-test buttons to verify each service.
 
 Store each provider endpoint and credential once, then reuse it for the main model, fallbacks, embeddings, speech, and image generation. Current versions require saved providers and capability references. Old inline connection fields and AI environment variables are not activated or automatically converted: add providers and assign the roles manually after upgrading. A missing or deleted provider leaves its capability unconfigured; it does not revive old credentials. Browser/system voices and Edge TTS need no provider, and local providers may use an empty key.
 
@@ -50,7 +57,7 @@ DiceFrame stores confirmed plot points as long-term memory and recalls them when
 
 Choose one of three sources:
 
-**Option 1 (built-in local model, 3.3.0+, easiest):** no Ollama or any external inference program needed any more. In the Vector Memory card under **Manage → Settings → Model Routing**, pick the local model option and download it from the built-in catalog in one click (about 24 MB, from Hugging Face or its mirror, optionally via the system proxy); it enables itself after the download is verified. Inference runs inside the DiceFrame process, nothing leaves your machine, and no provider key or extra service is required.
+**Option 1 (built-in local model, 3.3.0+, easiest):** no Ollama or any external inference program needed any more. In the Vector Memory card under **System → Settings → Model Routing**, pick the local model option and download it from the built-in catalog in one click (about 24 MB, optionally via the system proxy); it enables itself after inference verification. If the default host is unreachable, enter a **Custom model mirror / download URL (optional)** such as `https://hf-mirror.com`, your own mirror, or a GitHub Release base URL—every file is still verified against official SHA-256 hashes. Inference runs inside the DiceFrame process, nothing leaves your machine, and no provider key or extra service is required.
 
 **Option 2 (older versions / advanced): Ollama and other external local services.** On versions before 3.3.0, or to use models outside the catalog (e.g. `bge-m3`), you can keep using [Ollama](https://ollama.com):
 
@@ -58,7 +65,7 @@ Choose one of three sources:
 ollama pull nomic-embed-text
 ```
 
-Add a provider under **Manage → Settings → Model API** with Base URL `http://127.0.0.1:11434`, an empty API key and model `nomic-embed-text`; select it in Vector Memory under **Model Routing**. Ollama listens on port `11434` by default and DiceFrame uses its native endpoint. You can also install `bge-m3` with `ollama pull bge-m3` and add it to the provider's model catalog. When DiceFrame runs in Docker, use `http://host.docker.internal:11434` (or a reachable host address), because `127.0.0.1` inside the container refers to the container itself; the built-in local model instead runs inside the container and needs no external address.
+Add a provider under **System → Settings → Model API** (or use the Ollama preset) with Base URL `http://127.0.0.1:11434`, an empty API key and model `nomic-embed-text`; select it in Vector Memory under **Model Routing**. Ollama listens on port `11434` by default and DiceFrame uses its native endpoint. You can also install `bge-m3` with `ollama pull bge-m3` and add it to the provider's model catalog. When DiceFrame runs in Docker, use `http://host.docker.internal:11434` (or a reachable host address), because `127.0.0.1` inside the container refers to the container itself; the built-in local model instead runs inside the container and needs no external address.
 
 **Option 3: online service (alternative)**
 
@@ -80,14 +87,13 @@ Text-to-speech and voice input are optional. See [Optional voice features](voice
 
 ## Start a Game
 
-Open **Overview** and select **Create Adventure**. The create page has four steps, and the summary on the right updates as you choose:
+Click **Create Adventure** from the top of the sidebar or **Overview**. The create page follows a **three-step wizard**, while the right-hand summary rail updates live and lets you launch whenever ready:
 
-1. **Play mode and world**: choose Free adventure (the GM drives the story) or Adventure module (prepared plot and scenes from a content package). For a module, choose the content package source and adventure package. The world can come from a template, your own description, or an AI draft; language, seed and extra background are under Language, seed, and extra background. Adjust the rules on this page if needed.
-2. **Game settings**: choose solo or multiplayer, difficulty, narrative perspective, story mode (prose or dialogue), GM style, and any progression mode the rules support.
-3. **Party and seats**: create characters, reuse cards from the shared library, import character cards, or set up AI-controlled and unclaimed seats. Rules with professional sheets open the character center for creation.
-4. **Confirm**: review the world, rules, books, characters and settings, then enter Play.
+1. **World, rules & lore**: pick a world template, custom/AI-drafted world, adventure module, or restore from a seed; adjust the ruleset and lorebook mounting policy (world default with optional per-session exclusions, manual selection, or blank start).
+2. **Party & seats**: choose solo or multiplayer, optionally protect the room with a password, and build seats by creating characters, reusing cards from the shared library or local vault, importing cards, or adding AI-controlled / unclaimed seats. Authoritative rulesets (such as D&D 2024) open the unified professional character builder (Quick Presets / Guided Steps / Expert View) with actionable validation messages that jump directly to the missing step.
+3. **Preferences & launch**: set game language, difficulty, narrative perspective, story mode (prose or dialogue), GM tone, advancement mode, and header scene image, then review the summary rail and start **Play**.
 
-Once in the game, submit an action such as “I inspect the runes on the wall.” DiceFrame sends it to the GM model, parses narrative state tags, and records changes to HP, inventory, gold, experience, scene, and related state.
+Once in the game, submit an action such as “I inspect the runes on the wall.” DiceFrame sends it to the GM model, uses structured stage-1 tool calling for checks and world state mutations before streaming narration, and commits authoritative changes to HP, inventory, gold, experience, scenes, and quests.
 
 ### Choosing bundled rules
 
@@ -133,22 +139,24 @@ for new content.
 
 ## The Play Page
 
-The top of the Play page shows the current scene, round and progression state; the party and (for the host) the GM workspace sit on the right, with narration and scenes in the center. On phones, Game tools opens the character, scene and party drawers.
+The Play page runs as an immersive full-screen tabletop (the global sidebar collapses automatically). The top bar shows the current scene, round, and quick controls, while the dockable/resizable sidebar (left or right) provides four tabs: **Character**, **Party**, **Scene**, and **Host Workbench** (host only). On phones, bottom drawers give quick access to character, scene, party, and host controls.
 
-- **Action input**: describe the action in natural language. When skills are available, you can optionally pick this action's skill inside the input frame; otherwise the system decides automatically. Suggestions beside the title only change the buttons on this device.
-- **Party**: member cards mark acted, awaiting a roll, or away. The host uses **⋯ Member actions** for control links, editing, Away/return, AI control and removal; **Invite friends** is at the bottom of the member list.
-- **GM workspace** (host only): grouped into Party, Rules & settings, and Needs attention. Use **Advance** after all active players act, or force progression when the table needs it; pending checks, economy decisions and AI-seat issues appear under Needs attention.
-- **Scene panel**: contains Locations, Tactical boards and Scene gallery. Locations show known place relationships; tactical boards are covered below; the gallery holds scene images generated for this game, and the host can replace the current image manually.
-- **Combat communication**: during authoritative combat you can talk in the combat channel without triggering checks, spending actions or advancing the round; mechanical actions still use the combat tools.
-- **Mobile**: party, character and GM controls move into drawers; the Character status edge button reopens a closed character panel.
+- **Action input**: describe the action in natural language. When skills are available, optionally select a skill near the composer; otherwise the system decides automatically. Toggle action suggestions or use voice input right beside the composer.
+- **Character & Full Dossier**: the Character tab displays HP, AC, initiative, ability scores (with an English/localized abbreviation toggle), and quick gear. Click **Open Full Dossier** to inspect and manage **Overview & Stats / Build & Equipment (including attunement requirements) / Spellbook / Rest & Level Up / Persona & Background** in a modal without leaving the table.
+- **Party & Table Talk**: member cards show acted, awaiting roll, or away status alongside worn community badges, and support **Table Talk** out-of-character bubbles. Hosts can invite friends, copy takeover links, edit seats, mark Away/return, toggle AI control, or remove members.
+- **Host Workbench** (host only): groups core table controls (Advance, force progression, encounters, party rest), check & narration tools (manual checks with advantage/disadvantage sources and passive checks, surprise initiative, scene image generation), room/multiplayer controls, and quick references—plus a **Deep Workbench** modal for rules, scenes, saves, and world settings.
+- **Scene panel & 2D Tactical Combat**: includes Locations, Tactical Boards, and Scene Gallery. Authoritative combat rulesets (such as D&D 2024) enable **2D Grid Combat** by default during encounter prep, featuring line-of-sight **2D Fog of War** (unexplored / explored / currently visible; translucent overview for the GM, line-of-sight obscured for players) and a live combat bar with action economy, combat transcript lines (ally chatter and GM beat narration), and immunity/resistance/vulnerability badges.
+- **Combat communication**: during authoritative combat you can talk in the combat channel without triggering checks, spending actions, or advancing the round; mechanical actions still use the combat bar or tactical grid.
+- **World Chronicles**: open **World Chronicles** from the top bar for a campaign timeline, discovered locations, and known character relationships.
 
 ## Characters and the Card Vault
 
-The Characters page has this game's characters, this game's NPCs, and the shared character card library. Current-game characters can edit their profile, level up, rest, and be saved to the shared library or local vault. The shared library supports search, sorting, DiceFrame cards, Tavern/SillyTavern cards, and D&D 5e characters.
+**Content → Character Management** provides tabs for **Shared Character Library**, **Current Game**, and **Local Card Vault**, with grid/list views, rule filters, search, sorting, D&D 5e import, AI character generation, and quick portrait switching:
 
-Rules with professional sheets (such as D&D 2024) open the character center with Basic information, Profile, Build & growth, Rest & recovery, and Spells for spellcasting classes. Profile fields are narrative data that never recalculate abilities, equipment, HP or spells; build fields are read-only, and leveling goes through class advancement. Short and long rests roll Hit Dice on the server and settle spell slots and class resources.
-
-The **local card vault** lives only in the current browser; you can export it or bring a card to a seat without uploading it. A **player passport** (`dfp_...`) claims your own character when you change devices or rejoin on the same server. It is not vault sync and cannot move cards between servers.
+- **Multiplayer sharing & batch actions**: host-created cards default to private; toggle **Share for multiplayer** on individual cards or use **Batch Select** to bulk-share/unshare (plugin cards are shared automatically). Shared cards appear directly in the player Join page selector.
+- **Lossless export & import**: batch export saves a single card as `.json` or multiple cards as a `.zip` bundle (preserving portable portraits, authoritative build data, and UTF-8 filenames). Import supports `.json`, Tavern/SillyTavern `.png` cards (with optional embedded lorebook or NPC import), and lossless round-trip `.zip` bundles exported by DiceFrame.
+- **Unified authoritative builder & dossier**: rules with professional sheets (such as D&D 2024) reuse the same authoritative builder across Create, Character Management, and Join. In-game narrative persona edits, server-authoritative short/long rests, leveling, and attunement live inside the **Full Character Dossier**.
+- **Local card vault & player passport**: the **local card vault** lives only in the current browser; you can export it or bring a card to a seat without uploading it. A **player passport** (`dfp_...`) claims your own character when you change devices or rejoin on the same server. It is not vault sync and cannot move cards between servers.
 
 ## Tactical Scenes
 
@@ -163,15 +171,15 @@ Tactical scenes are this game's grid battle maps, opened from **Scenes → Tacti
 
 ## Scene Images and Generation
 
-After configuring an OpenAI-compatible image model under **Settings → Model Routing**, you can generate the current scene image manually on the Play page, or enable automatic scene generation so major scene changes render in the background. Generation uses only public narration and never sends character-private information.
+After configuring an OpenAI-compatible image model under **System → Settings → Model Routing**, you can generate the current scene image manually on the Play page, or enable automatic scene generation so major scene changes render in the background. Generation uses only public narration and never sends character-private information.
 
-View this game's images under **Scenes → Scene gallery**; the host can also replace the current scene image manually. A failed generation never affects play or saves.
+View this game's images under **Scene → Scene gallery**; the host can also replace the current scene image manually. A failed generation never affects play or saves.
 
 ## Memory and Logs
 
-**Manage → Memory** lists this game's long-term memory; search it, correct an entry, or forget one. Without an embedding model it still uses keyword and structured retrieval.
+**System → Memory Vault** lists this game's long-term memory; search it, correct an entry, or forget one. Without an embedding model it still uses keyword and structured retrieval.
 
-**Manage → Logs** shows the game log, dialogue log and processing log for reviewing actions, checks and generation. Export and clear runtime logs under **Settings → General → Maintenance → Runtime logs**.
+**System → Dialogue Archive** shows the game log, dialogue log and processing log for reviewing actions, checks and generation. Export and clear runtime logs under **System → Settings → About & Maintenance → Runtime logs**.
 
 ## Turns and Actions
 
@@ -181,16 +189,14 @@ In multiplayer, each active player may submit one action per round. DiceFrame ad
 
 ## Multiplayer
 
-The GM creates a game and uses **Invite friends** beneath the party member list to copy an invitation URL. Players open that URL directly; they do not extract or type a room/host identifier. Players can:
+The GM creates a game and uses **Invite friends** from the Party panel or Host Workbench to copy an invitation URL (if the save is currently solo, generating an invite can convert it to multiplayer upon confirmation). Players open that URL directly without extracting or typing room identifiers:
 
-- Join the current game.
-- Create a character.
-- Claim an existing character.
-- Submit actions from their own player page.
+- **One-click rejoin**: returning on the same browser shows a **Previously joined this room** card at the top of the Join page to jump straight back to your seat.
+- **Create or pick a card**: create a character (authoritative rulesets launch the full professional builder) or select a card from the combined **Shared Library + Local Vault** picker.
+- **Claim or take over a seat**: claim an unclaimed seat, or paste a GM-issued takeover link beneath the party preview when switching devices.
+- **Play together**: submit actions, open the Full Character Dossier, chat in Table Talk, and interact with tactical boards from your own player view.
 
-The GM opens **⋯ Member actions** at the right of a member card for a control link, editing, Away/return, AI control or removal, as permitted by that member's state. A **Control link** resumes an existing character; **Invite friends** invites newcomers. These owner controls are not shown to ordinary players. Mark a temporarily absent player Away so they stop blocking the round; restore them when they return.
-
-**Party actions** sits between the member list and Rules recap. Rules that support rest expose party-rest controls there; the GM can request rolls, while players can resume pending rolls or view their roll history. On phones, open **Game tools → Party**. The left-edge Character status button reopens a closed character panel.
+The GM opens member controls for takeover links, editing, Away/return, AI control, or removal. A **Takeover link** resumes an existing character; **Invite friends** invites newcomers. Ordinary players never see host-only management actions. Marking a temporarily absent player Away stops them from blocking the round until they return.
 
 ## External Access
 
@@ -207,11 +213,11 @@ If the tunnel runs on another device or container, replace `127.0.0.1` with the 
 
 - **SakuraFrp**: use a TCP tunnel with local IP `127.0.0.1` and local port `18000`. Their guide requires a non-mainland node for HTTP over TCP; enable HTTPS or a free subdomain before sharing.
 - **Cloudflare Tunnel**: point the Public Hostname at `http://127.0.0.1:18000` (or `9876` for Docker). It suits a stable HTTPS hostname and does not require a public IP.
-- **Cloudflare Quick Tunnel plugin**: install it from **Extension Hub → Market**, enable it, and use its Tools tab for one-click setup. The `trycloudflare.com` address changes on every start and is intended for short sessions; set an access password first.
+- **Cloudflare Quick Tunnel plugin**: install it from **System → Plugins → Market**, enable it, and use **System → Plugins → Tools** for one-click setup (tunnel status also appears under **System → Settings → Online & Integrations**). The `trycloudflare.com` address changes on every start and is intended for short sessions; set an access password first under **System → Settings → Security & Privacy**.
 - **Tailscale Funnel**: exposes the local port on `*.ts.net` without a domain. It is beta with bandwidth/port limits, and reachability varies by network.
 - **Public IP without a domain**: use an ACME client that supports IP certificates plus a local reverse proxy. IP certificates last 160 hours and require automatic renewal.
 
-Whichever method you use, copy the external HTTPS address into **Manage → Settings → Share Address → Share link address**. DiceFrame never replaces it automatically. Before sharing, set an access password, prefer HTTPS, expose only the WebUI port, and close the tunnel after the game. Basic rate limiting is not a substitute for a DDoS service.
+Whichever method you use, copy the external HTTPS address into **System → Settings → Online & Integrations → Share link address**. DiceFrame never replaces it automatically. Before sharing, set an access password under **System → Settings → Security & Privacy**, prefer HTTPS, expose only the WebUI port, and close the tunnel after the game. Basic rate limiting is not a substitute for a DDoS service.
 
 ## Dice Flow
 
@@ -223,17 +229,17 @@ Some actions resolve directly; others require a check. Players describe actions 
 4. The server rolls once and shows reveal cards in action order.
 5. The GM narrates from those immutable results.
 
-New games reveal dice automatically by default. The GM can change this under **GM workspace → Rules → Check flow → Dice reveal**; an existing save keeps its recorded choice. CoC failures that can spend Luck still pause for the owning player or GM to decide. That decision never rerolls the die.
+New games reveal dice automatically by default. The GM can change this under **Host Workbench → Deep Workbench → Rules**; an existing save keeps its recorded choice. CoC failures that can spend Luck still pause for the owning player or GM to decide. That decision never rerolls the die. For rulesets such as D&D 2024, the Host Workbench manual-roll panel also supports selecting ability/skill, advantage/disadvantage sources, and passive checks.
 
-**Manage → Settings → Game**, directly below General, sets defaults for new games, including dice reveal, supported Push behavior, action suggestions and narration preferences. Changing defaults does not rewrite existing saves. The GM adjusts a running game's preferences in its workspace.
+**System → Settings → Gameplay & Assistant** sets defaults for new games, including dice reveal, supported Push behavior, action suggestions and narration preferences. Changing defaults does not rewrite existing saves. The GM adjusts a running game's preferences in the Host Workbench.
 
-When available, the skill selector sits above the action button inside the input frame. A successful submission resets it to automatic judgment; a failed draft keeps the selection for retry. Each player can use **Suggestions** beside the action panel title to hide or show suggestions on their device without losing free-form input.
+When available, the skill selector sits near the action composer. A successful submission resets it to automatic judgment; a failed draft keeps the selection for retry. Each player can toggle action suggestions on their device without losing free-form input.
 
 ## DF Agent
 
 The owner's DF Agent can inspect current state, search bundled help and prepare changes. Review and confirm proposed writes in the application. It uses the main model and may consume tokens; ordinary player pages do not expose it.
 
-On phones, fold the task workspace to leave room for conversation. **Manage → Settings → General → DF Agent** controls its visibility, restores a misplaced launcher and sets its output budget (default 4096 tokens per model request). This is not a total task cost cap; generation tools keep their own budgets.
+On phones, fold the task workspace to leave room for conversation. **System → Settings → Gameplay & Assistant** controls DF Agent visibility, restores a misplaced launcher, and sets its output budget (default 4096 tokens per model request). This is not a total task cost cap; generation tools keep their own budgets.
 
 ## Reading State Changes
 
@@ -258,51 +264,51 @@ In multiplayer, the player who is paying confirms the purchase. The purchase com
 
 DiceFrame can connect a Web game to QQ group chat through the built-in QQ/NapCat plugin. The adapter uses HTTP APIs and does not read saves directly.
 
-1. Open QQ / NapCat under **Manage → Extension Hub → Installed**.
+1. Open QQ / NapCat under **System → Plugins → Installed**.
 2. Enter the NapCat WebSocket address, port, and token.
 3. Enable QQ / NapCat.
 4. Copy the Bot binding command from the game page.
 5. Send it to the target group.
 
-The built-in plugin receives its DiceFrame Bot API Token automatically. For an external bridge such as MaiBot, copy the DiceFrame URL and token from **Manage → Settings → Bot API** into that bridge. Regenerating the token invalidates the old value.
+The built-in plugin receives its DiceFrame Bot API Token automatically. For an external bridge such as MaiBot, copy the DiceFrame URL and token from **System → Settings → Online & Integrations → Bot API** into that bridge. Regenerating the token invalidates the old value.
 
 The Bot follows the current game's language for help, status, recap, map, payment, character-creation, and error messages. The examples below use the English commands; Chinese games retain the corresponding Chinese commands.
 
-## Extension Hub and Market
+## Plugins and Market
 
-**Manage → Extension Hub** groups installed plugins, Market, content resources, Themes, Tools and declarative UI into one page. Open **Extension Hub → Market** to browse community plugins. The Market is an index: authors retain their source repositories while DiceFrame pins the latest stable Release to an exact commit during installation.
+V3 separates data-only content packs (**Content → Content Packs**) from runtime extensions (**System → Plugins**, with tabs for Installed, Market, Content Pack Browser, Themes & Skins, Plugin Tools, and UI Extensions). Open **System → Plugins → Market** to browse community plugins. The Market is an index: authors retain their source repositories while DiceFrame pins the latest stable Release to an exact commit during installation.
 
-- Since 3.3.0 plugins and content live in the unified **extension center**: the module library supports search, categories and a featured shelf; multiple packages can be installed as one atomic group — a mid-flight failure or power loss rolls the whole group back, and every install leaves an auditable receipt used for crash recovery.
+- Both Content Packs and the Plugin Market support search, categories, download/rating stats, and atomic multi-package group installation—a mid-flight failure or power loss rolls the whole group back, and every install leaves an auditable receipt used for crash recovery.
 - Adventure packs that need an extra rules runtime are labeled "requires runtime X ≥N" on their detail page; import previews and install prompts explain what is missing until the runtime is installed.
 
 - Supported means the integration exists now. Partial means only the listed subset works. Reserved types cannot be installed from the store.
 - Source pinned means installation resolves the latest stable GitHub Release to an exact commit and checks the plugin ID, version, and permissions again. It is not a code-safety guarantee.
 
-The Market prefers DiceFrame Hub for catalog metadata, review state, aggregate statistics, likes, ratings, and a sanitized README. If Hub is offline, DiceFrame uses its disk cache or the public registry mirrors, and local play remains available. Plugin packages are still downloaded directly from the author's repository; Hub does not proxy package bodies. Browsing the public catalog creates no installation identity. A local token is created only when an install event, like, or rating needs one. First start requires active acceptance of the Terms and acknowledgment of the Privacy Policy. Anonymous usage statistics are separate and off by default; heartbeats begin only after active opt-in and confirmation. The choice can be disabled or cleared in the DiceFrame Hub and privacy section under **Manage → Settings → Security**. Heartbeats contain only the DiceFrame version, coarse operating system, and time bucket—not games, characters, plugin lists, model settings, logs, or game content.
+The Market prefers DiceFrame Hub for catalog metadata, review state, aggregate statistics, likes, ratings, and a sanitized README. If Hub is offline, DiceFrame uses its disk cache or the public registry mirrors, and local play remains available. Plugin packages are still downloaded directly from the author's repository; Hub does not proxy package bodies. Browsing the public catalog creates no installation identity. A local token is created only when an install event, like, or rating needs one. First start requires active acceptance of the Terms and acknowledgment of the Privacy Policy. Anonymous usage statistics are separate and off by default; heartbeats begin only after active opt-in and confirmation. The choice can be disabled or cleared in the DiceFrame Hub and privacy section under **System → Settings → Security & Privacy**. Heartbeats contain only the DiceFrame version, coarse operating system, and time bucket—not games, characters, plugin lists, model settings, logs, or game content.
 - `official`, `verified`, and `community` describe source/review level, not absolute safety. Install process plugins only from trusted authors.
 - A disabled Install button is accompanied by a reason. Bundled plugins update with DiceFrame; entries without a public repository or stable Release cannot be installed.
 - After installation, review permissions under Installed, enter the plugin's own settings, and enable it. QQ/NapCat still needs no manually entered DiceFrame Bot Token.
 - The Market checks for plugin updates and notifies users; installing or updating requires manual confirmation. Process plugins only notify and require confirmation; permission or runtime expansion also requires confirmation.
-- Privately shared plugins should use a `.dfplugin` file produced by the packaging script. Select it under Local Install. After manually copying a plugin directory, use Rescan Local Plugins.
+- Privately shared plugins should use a `.dfplugin` file produced by the packaging script. Select **Install Local Package** in the **System → Plugins** header. After manually copying a plugin directory, click **Rescan**.
 - Chat presentation extensions may add commands or replace status, map, and other replies with custom text, images, or cards. If an extension fails, DiceFrame keeps using its built-in presentation; the extension cannot rewrite authoritative character state, rolls, or payment results.
 
 ## Themes and Appearance
 
-Display mode, built-in palettes and background images live under **Manage → Settings → Appearance**. Plugin themes must be installed first.
+Display mode, built-in skins, effects, and background images live under **System → Settings → Appearance & Language** (and the top-bar appearance drawer). Plugin themes must be installed first.
 
-1. Open **Manage → Extension Hub → Market**, install a theme plugin, then enable it under Installed.
-2. Open **Manage → Extension Hub → Themes** and select an enabled theme under Plugin themes. The selection is stored only in the current browser; use Clear to return to a built-in theme.
-3. Custom background images stay in the current browser and are never uploaded or included in plugin packages.
+1. Open **System → Plugins → Market**, install a theme plugin, then enable it under Installed.
+2. Select the enabled theme under **System → Plugins → Themes & Skins** or **System → Settings → Appearance & Language**. The selection is stored only in the current browser; reset to return to a built-in theme.
+3. Custom background images (for both the main app and login screen) stay in the current browser and are never uploaded or included in plugin packages.
 
 Since 4.0.0 the Market accepts v3 full-style themes. These can replace application styles and declare a limited set of overview copy and region layout changes; installing, enabling and updating always require your confirmation. Even when permissions are unchanged, v3 themes only notify about updates and never replace the active theme automatically. If styling fails to load, DiceFrame falls back to a built-in theme. If a theme makes the interface hard to use, open `#/overview?df_theme=safe` to start without plugin themes.
 
 ## Creator Studio
 
-**Content → Workshop** opens the creator studio: organize templates, world books, rules, books, characters and media as projects with revisions, validation, preview, build, playtest and submission receipts. The floating AI assistant edits projects with you in a streaming conversation; confirm items one by one or turn on auto-approve. Builds are validated before submission; you can playtest directly in the workbench, export a content package, or register it in the online content packages submission flow under **Content → Content packages**.
+**Content → Creator Studio** provides a unified visual authoring studio with a **Blueprint Rail** (plus an expandable developer file tree), **Project Overview Dashboard**, **Scene Flow Canvas**, **Rule Designer & Check Simulator**, **Visual Assets Gallery**, and **Toolkit Sandbox & Permission Runner**, paired with a streaming **AI Copilot** that drafts and fills content with you. Validate, playtest directly inside the studio, export a single `.dfplugin` static content pack, or publish through the guided submission wizard.
 
 ## Local Embedding Models (Optional)
 
-Semantic recall for long-term memory needs an embedding model. Besides remote OpenAI-compatible endpoints, 3.3.0 lets you install models from the built-in catalog under **Manage → Settings → Model Routing** (about 24 MB, downloaded from Hugging Face or its mirror, optionally via the system proxy). Local models run inference on your machine; text never leaves it. With this you no longer need Ollama or other external inference programs — that was the local setup for older versions and remains an advanced option.
+Semantic recall for long-term memory needs an embedding model. Besides remote OpenAI-compatible endpoints, 3.3.0 lets you install models from the built-in catalog under **System → Settings → Model Routing** (about 24 MB, via system proxy or an optional custom mirror / GitHub Release base URL, always verified by official SHA-256). Local models run inference on your machine; text never leaves it. With this you no longer need Ollama or other external inference programs — that was the local setup for older versions and remains an advanced option.
 
 - Vectors from different models never mix: switching models rebuilds the index in the background, and semantic recall temporarily falls back to keyword recall.
 - A corrupted or deleted model no longer breaks startup: the embedding capability pauses with a clear notice and recovers once fixed or reinstalled.
@@ -369,7 +375,7 @@ The Bot attempts a direct message. If that fails, it asks the player to check te
 
 ## Honors Hall
 
-**Manage → Settings → Honors Hall** lights community commemorative badges. Redeem an event code on the website first to obtain a claim code starting with `DFB1.`, then paste it here. The claim code is this device's identity: paste it on a new device to restore the display, with no account required.
+**System → Settings → Honors** lights community commemorative badges. Redeem an event code on the website first to obtain a claim code starting with `DFB1.`, then paste it here. The claim code is this device's identity: paste it on a new device to restore the display, with no account required.
 
 - The cabinet shows owned badges with issue dates; set a featured badge and optionally wear it on the Play page.
 - One plaque is shown per device at a time. Pasting another plaque's claim code switches the display, and the old code can be pasted back at any time. To combine badges onto one plaque, select Merge when redeeming on the website.
@@ -384,12 +390,13 @@ If the frontend is deployed separately to Cloudflare Pages or another static hos
 
 ## Updating DiceFrame
 
-Check for a new version in the Version Update section under **Manage → Settings → About**. The apply method depends on the installation:
+Check for application updates and **Frontend UI Bundle (Hot Update)** under **System → Settings → About & Maintenance**. The apply method depends on the installation:
 
+- **Frontend UI hot updates**: signed UI bundles can download and apply silently in the background without restarting the backend, and can be rolled back to the bundled version at any time.
 - Windows portable builds can download and apply an update in the WebUI. A failed candidate returns to the old version.
 - Extracted source releases can apply an update and then ask for a manual restart.
 - Git development checkouts should use `git pull`.
-- Managed Docker installations with a compatible Python/system runtime can apply application updates from **Manage → Settings → About**. Failed candidate validation returns to the previous program and its readable data.
+- Managed Docker installations with a compatible Python/system runtime can apply ordinary application updates from **System → Settings → About & Maintenance**. Failed candidate validation returns to the previous program and its readable data.
 - Legacy Docker images and base-runtime changes require pulling an image and recreating the container with its existing data mount, ports and environment. In the original Compose directory, use `docker compose pull` followed by `docker compose up -d`. Keep a `docker run` deployment's original options when recreating it.
 
 Back up the complete `data/` directory, including updater-managed data and binding records. `latest` follows stable releases; preview images require their explicit version tag. Initial migration to managed updates may require one image replacement. See [Application Updates](https://github.com/diceframe/diceframe/blob/main/docs/en/updates.md) for the installation-specific steps, retained datasets and rollback behavior.
@@ -398,7 +405,7 @@ Back up the complete `data/` directory, including updater-managed data and bindi
 
 ### The AI does not respond
 
-Check model settings and Test connection. Common causes are an incorrect API key, model name, incompatible base URL, or network failure.
+Check **System → Settings → Model API** and **Model Routing**, then run Test connection. Common causes are an incorrect API key, model name, incompatible base URL, or network failure.
 
 ### Update check returns HTTP 403
 

@@ -19,6 +19,8 @@ Browser → HTTPS static WebUI → HTTPS DiceFrame backend → data/ and model s
 
 When the static WebUI uses HTTPS, browsers block requests to a plain HTTP backend. Enabling HTTPS only for the static site is not sufficient; the backend must also use HTTPS.
 
+> **Note**: The default same-origin backend now serves the V3 interface (`frontend-v3/`), while the standalone static build script (`npm run build:standalone`) currently remains in `frontend-v2/` until V3 standalone packaging is wired up.
+
 ## Option 1: Cloudflare Pages
 
 Connect the DiceFrame GitHub repository and use these build settings:
@@ -47,7 +49,7 @@ Deploy the complete generated `frontend-v2/dist/` directory to an HTTPS-capable 
 
 The backend must explicitly allow the standalone WebUI origin. An origin contains only the scheme, host, and optional port, with no path.
 
-The recommended interactive setup is to open the backend's built-in WebUI and enter the following under **Manage → Settings → Share Address → Standalone Frontend CORS Allowlist**:
+The recommended interactive setup is to open the backend's built-in WebUI and enter the following under **System → Settings → Online & Integrations → Standalone Frontend CORS Allowlist**:
 
 ```text
 https://diceframe.pages.dev

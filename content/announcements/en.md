@@ -2,7 +2,7 @@
 
 DiceFrame regularly hosts commemorative badge campaigns (community events, milestone celebrations, contributor honors, and more). Collect badges in your showcase cabinet and pin your favorite during play.
 
-👉 **[Open Hall of Honors to view active campaigns & claim](#/settings?section=honors)** (*Management → Settings → Hall of Honors*), or visit the [official honors page](https://diceframe.com/en/honors) for the showcase wall and active redemptions.
+👉 **[Open Hall of Honors to view active campaigns & claim](#/settings?section=honors)** (*System → Settings → Honors*), or visit the [official honors page](https://diceframe.com/en/honors) for the showcase wall and active redemptions.
 
 ---
 
@@ -10,11 +10,11 @@ DiceFrame regularly hosts commemorative badge campaigns (community events, miles
 
 ## 📖 Website and documentation
 
-Open **Management → Settings → About** to visit the [DiceFrame website](https://diceframe.com), [GitHub project](https://github.com/diceframe/diceframe), and documentation.
+Open **System → Settings → About & Maintenance** to visit the [DiceFrame website](https://diceframe.com), [GitHub project](https://github.com/diceframe/diceframe), and documentation.
 
 ## 🛟 When something goes wrong
 
-Use the Logs page for in-game generation and processing records. For startup, network, or Docker failures, also inspect the terminal or container logs.
+Use **System → Dialogue Archive** for in-game generation and processing records. For startup, network, or Docker failures, also inspect the terminal or container logs.
 
 When reporting a problem, include the DiceFrame version, deployment method, reproduction steps, and sanitized errors in [GitHub Issues](https://github.com/diceframe/diceframe/issues). **Never post API keys, passwords, tokens, private chats, or full saves.**
 
