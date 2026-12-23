@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-21",
   "announcements": {
     "zh": {
       "path": "announcements/zh.md",
-      "sha256": "b280baeb93d7b284f33e48c756220040fc9d76807b10ccc44c63d05318785141"
+      "sha256": "723988ecc59c3d2ae54a50bede14102682289aacc192396677a477a39ce2d719"
     },
     "en": {
       "path": "announcements/en.md",
-      "sha256": "1a562e54aeffb61c46c98b2b20aff552eaf2e7f65327e2996c563d1d96a0827a"
+      "sha256": "ecf1f7a8753c0d03bba78c11baf399317540ec2036bd38c98f1572b32677fa35"
     }
   },
   "documents": {

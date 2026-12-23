@@ -9,6 +9,8 @@ pip install -r requirements.txt
 python web_server.py
 ```
 
+When run directly on a desktop OS, `python web_server.py` prints a ready-URL banner at the end of startup and opens the default browser automatically; headless Linux, SSH, Docker, or runs with `TRPG_NO_BROWSER=1` / `--no-browser` skip opening a browser.
+
 The container stores runtime data in `/app/data`; Compose maps it to `./data` in the project directory. Saves, settings, access credentials, and plugin runtime data remain on the host when the image is rebuilt. User-installed plugin source code lives under `/app/data/plugin-packages/` and is preserved with the data volume across image upgrades or container rebuilds; `/app/plugins` holds only built-in and example plugins and is updated with the image.
 
 If only the browser application should be hosted on Cloudflare Pages or another static host while the backend remains on your own device, see [Deploying the WebUI Separately](standalone-webui.md). That mode is optional and does not change the Windows, Linux, or Docker deployment described here.
@@ -27,7 +29,7 @@ test -f docker-compose.yml
 
 For an extracted source archive, replace `cd diceframe` with its actual directory. The final command should produce no output when the directory is correct.
 
-> After starting DiceFrame, add providers under **Manage → Settings → Model API → AI Providers**, then assign models under **Manage → Settings → Model Routing**. `.env` configures deployment options such as ports; old AI endpoint/key/model environment variables are no longer activated or automatically converted. See [the user guide](guide.md) for provider setup.
+> After starting DiceFrame, add providers under **System → Settings → Model API → AI Providers**, then assign models under **System → Settings → Model Routing**. `.env` configures deployment options such as ports; old AI endpoint/key/model environment variables are no longer activated or automatically converted. See [the user guide](guide.md) for provider setup.
 
 ```bash
 cp .env.example .env
@@ -43,9 +45,9 @@ docker pull ghcr.io/diceframe/diceframe:4.0.1-beta.1
 docker pull falconku/diceframe:4.0.1-beta.1
 ```
 
-For optional vector memory, 3.3.0+ prefers the **built-in local model**: download and enable it directly under **Manage → Settings → Model Routing**; it runs inside the container and needs no external service (Ollama is no longer required). To keep using an external embedding provider, first save its address, key and model catalog under **Manage → Settings → Model API**. Then enable Vector Memory under **Model Routing**, select that provider/model, set the maximum input if needed and test the connection. In Docker, an Ollama provider can use `http://host.docker.internal:11434` or another reachable host address; `127.0.0.1` inside the container refers to the container itself. Local providers may leave the key empty. Configure AI roles in the WebUI rather than through old embedding environment variables.
+For optional vector memory, 3.3.0+ prefers the **built-in local model**: download and enable it directly under **System → Settings → Model Routing** (restricted networks can configure a **Custom model mirror / download URL** inside the card, still verified by official SHA-256); it runs inside the container and needs no external service (Ollama is no longer required). To keep using an external embedding provider, first save its address, key and model catalog under **System → Settings → Model API**. Then enable Vector Memory under **Model Routing**, select that provider/model, set the maximum input if needed and test the connection. In Docker, an Ollama provider can use `http://host.docker.internal:11434` or another reachable host address; `127.0.0.1` inside the container refers to the container itself. Local providers may leave the key empty. Configure AI roles in the WebUI rather than through old embedding environment variables.
 
-For local speech, switch the TTS role to Local Offline Multi-Voice (Kokoro · On-Demand) under **Manage → Settings → Model Routing**. The weights are about 180 MB, are not bundled in the image, and are downloaded into the mounted `data/` directory. If Runtime needed appears after the download, select Install offline runtime to install sherpa-onnx; managed Docker places it into the container runtime without manual `pip`. The container therefore needs access to Hugging Face or its mirror plus a Python package source, while synthesis still runs inside the container with no extra service or address. External options such as Kokoro-FastAPI remain available; see [Optional voice features](voice.md).
+For local speech, switch the TTS role to Local Offline Multi-Voice (Kokoro · On-Demand) under **System → Settings → Model Routing** (also manageable under **System → Settings → Voice & Narration**). The weights are about 180 MB, are not bundled in the image, and are downloaded into the mounted `data/` directory; custom mirror / GitHub Release base URLs and **Install from local ZIP** are both supported. If Runtime needed appears after the download, select Install offline runtime to install sherpa-onnx; managed Docker places it into the container runtime without manual `pip`. Synthesis still runs inside the container with no extra service or address. External options such as Kokoro-FastAPI remain available; see [Optional voice features](voice.md).
 
 Open `http://localhost:9876`. To change the host port:
 
@@ -75,14 +77,14 @@ docker compose up -d --build
 docker compose build --no-cache
 ```
 
-Managed-update-capable Docker/NAS installations with a compatible Python/system runtime can apply ordinary application updates from **Manage → Settings → About**; failed candidate validation restores the previous program and its readable data. Legacy baseline images or base-runtime changes require pulling an image and recreating the container with its original `data/` mount, ports, and environment. Back up the complete `data/` directory, including `data/_updater`, before upgrading. See [Application Updates](https://github.com/diceframe/diceframe/blob/main/docs/en/updates.md) for installation-specific steps, retained datasets, and rollback behavior.
+Managed-update-capable Docker/NAS installations with a compatible Python/system runtime can apply ordinary application updates (as well as frontend UI bundle hot updates) from **System → Settings → About & Maintenance**; failed candidate validation restores the previous program and its readable data. Legacy baseline images or base-runtime changes require pulling an image and recreating the container with its original `data/` mount, ports, and environment. Back up the complete `data/` directory, including `data/_updater`, before upgrading. See [Application Updates](https://github.com/diceframe/diceframe/blob/main/docs/en/updates.md) for installation-specific steps, retained datasets, and rollback behavior.
 
 ## Data and Secrets
 
 - `./data` is runtime storage and is excluded by `.gitignore` and `.dockerignore`.
 - `.env` contains machine-specific deployment settings and is also excluded.
 - `.env.example` is public and must not contain real API keys, tokens, group IDs, or private addresses.
-- Without `TRPG_ACCESS_TOKEN`, DiceFrame generates an initial access password in `./data/access_token.txt`.
+- Without `TRPG_ACCESS_TOKEN`, DiceFrame generates an initial access password in `./data/access_token.txt`. If you first open the WebUI directly via host loopback (`http://localhost:9876` without reverse-proxy forwarding headers), the login page also lets you set your own password immediately; remote or NAS IP first access still uses `./data/access_token.txt` or `TRPG_ACCESS_TOKEN`.
 - To reset a forgotten WebUI password, create `./data/reset_access_password.txt`, put the new password inside, and restart. DiceFrame removes the file after a successful reset.
 
 ## QQ / NapCat
@@ -90,10 +92,10 @@ Managed-update-capable Docker/NAS installations with a compatible Python/system 
 The Docker deployment uses the same built-in plugin host. When enabled, QQ/NapCat runs as a child process inside the main service container.
 
 1. Start the WebUI with `docker compose up -d`.
-2. Enable QQ / NapCat under **Manage → Extension Hub → Installed**.
+2. Enable QQ / NapCat under **System → Plugins → Installed**.
 3. If NapCat runs outside the container, use a host or NAS address reachable from the container for `NAPCAT_HOST` and `NAPCAT_PORT`.
 
-The built-in QQ plugin does not require a manually entered DiceFrame Bot API Token. DiceFrame generates and persists it. An external MaiBot bridge copies the value from **Manage → Settings → Bot API**.
+The built-in QQ plugin does not require a manually entered DiceFrame Bot API Token. DiceFrame generates and persists it. An external MaiBot bridge copies the value from **System → Settings → Online & Integrations → Bot API**.
 
 Optional initial values:
 
