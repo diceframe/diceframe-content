@@ -4,29 +4,6 @@
 
 Whether you are a GM preparing a new adventure or a player joining the table, this is the place to start. The sections below cover everyday tasks—from creating a game, taking actions, and rolling dice to using chat bots and updating DiceFrame. For code and development details, see the relevant technical guides.
 
-## Find your way around
-
-DiceFrame ships with the V3 responsive desktop/mobile interface by default. The collapsible left sidebar is organized into three groups, while the top bar offers the `Ctrl/Cmd+K` command palette, quick table switcher, **World Chronicles**, announcements, device QR pairing, language switcher, and appearance drawer:
-
-| Sidebar group | Pages | Everyday tasks |
-| --- | --- | --- |
-| Play | **Overview**, **Play** | Resume recent saves, launch the top **Create Adventure** wizard, and run active tabletop sessions. |
-| Content | **Character Management**, **Lorebook**, **Library**, **Content Packs**, **Rules & Gameplay**, **Creator Studio** | Manage shared character cards and party sheets, browse worlds and lorebooks, install content packs, and author/package projects. |
-| System | **Memory Vault**, **Dialogue Archive**, **Plugins**, **Settings** | Search long-term memory, inspect turn/processing logs, manage runtime plugins, and configure application settings. |
-
-Under **System → Settings**, configuration is organized into **4 groups / 10 flat sections** with sidebar search, a floating save/discard bar for unsaved edits, and a leave-confirmation prompt so changes are never silently lost.
-
-| Settings group | Sections and coverage |
-| --- | --- |
-| Models & AI | **Model API** stores providers and credentials (with built-in presets for DeepSeek, OpenAI, Anthropic, SiliconFlow, Zhipu AI, and Ollama); **Model Routing** assigns main, check-planner, fallback, embedding, TTS, ASR, and image models alongside folded advanced generation & reasoning effort controls. |
-| General | **Gameplay & Assistant** sets new-game defaults and DF Agent budgets; **Voice & Narration** configures TTS voices, voice profiles, offline Kokoro, and ASR recording tests; **Appearance & Language** sets light/dark mode, built-in skins, plugin themes, backgrounds, and UI language. |
-| Network & Security | **Network & Mirrors** manages proxy and GitHub/plugin mirror speed tests; **Online & Integrations** handles share URL, standalone CORS allowlist, Bot API, and tunnel status; **Security & Privacy** handles access password, HTTPS/TLS, device QR pairing, DiceFrame Hub & privacy, and login history. |
-| System | **Honors** lights and manages community badges; **About & Maintenance** provides version updates, rollback, restart, test timeout, runtime log export/cleanup, **Frontend UI Bundle (Hot Update)**, and the temporary fallback link to the frozen legacy V2 interface (`/legacy/`). |
-
-> **Upgrading from the legacy V2 interface**: `/` now defaults to the V3 interface, with a one-time welcome/upgrade notice on first visit. If a workflow hits an unexpected blocker, open **System → Settings → About & Maintenance → Frontend UI Bundle (Hot Update)** and select **Temporarily switch back to Legacy UI (V2)** (`/legacy/`, frozen compatibility snapshot that receives no new features).
-
-For exact configuration behavior, see [AI and interface settings](https://github.com/diceframe/diceframe/blob/main/docs/en/ai-settings.md). These instructions follow the current main branch; older releases may have different menus.
-
 ## First Launch
 
 After starting DiceFrame, a prominent ready-URL banner is printed at the bottom of the terminal, and standalone desktop launches (Windows, macOS, or Linux with a desktop session) open your default browser automatically. The default address is:
@@ -106,6 +83,29 @@ Once in the game, submit an action such as “I inspect the runes on the wall.�
 | Gal narrative | Dialogue / visual-novel style play |
 
 Rule names and translations are display-only and never change mechanics. See [Rules and dice](https://github.com/diceframe/diceframe/blob/main/docs/en/rules-and-dice.md) for adjudication and combat extensions.
+
+## Find your way around
+
+DiceFrame ships with the V3 responsive desktop/mobile interface by default. The collapsible left sidebar is organized into three groups, while the top bar offers the `Ctrl/Cmd+K` command palette, quick table switcher, **World Chronicles**, announcements, device QR pairing, language switcher, and appearance drawer:
+
+| Sidebar group | Pages | Everyday tasks |
+| --- | --- | --- |
+| Play | **Overview**, **Play** | Resume recent saves, launch the top **Create Adventure** wizard, and run active tabletop sessions. |
+| Content | **Character Management**, **Lorebook**, **Library**, **Content Packs**, **Rules & Gameplay**, **Creator Studio** | Manage shared character cards and party sheets, browse worlds and lorebooks, install content packs, and author/package projects. |
+| System | **Memory Vault**, **Dialogue Archive**, **Plugins**, **Settings** | Search long-term memory, inspect turn/processing logs, manage runtime plugins, and configure application settings. |
+
+Under **System → Settings**, configuration is organized into **4 groups / 10 flat sections** with sidebar search, a floating save/discard bar for unsaved edits, and a leave-confirmation prompt so changes are never silently lost.
+
+| Settings group | Sections and coverage |
+| --- | --- |
+| Models & AI | **Model API** stores providers and credentials (with built-in presets for DeepSeek, OpenAI, Anthropic, SiliconFlow, Zhipu AI, and Ollama); **Model Routing** assigns main, check-planner, fallback, embedding, TTS, ASR, and image models alongside folded advanced generation & reasoning effort controls. |
+| General | **Gameplay & Assistant** sets new-game defaults and DF Agent budgets; **Voice & Narration** configures TTS voices, voice profiles, offline Kokoro, and ASR recording tests; **Appearance & Language** sets light/dark mode, built-in skins, plugin themes, backgrounds, and UI language. |
+| Network & Security | **Network & Mirrors** manages proxy and GitHub/plugin mirror speed tests; **Online & Integrations** handles share URL, standalone CORS allowlist, Bot API, and tunnel status; **Security & Privacy** handles access password, HTTPS/TLS, device QR pairing, DiceFrame Hub & privacy, and login history. |
+| System | **Honors** lights and manages community badges; **About & Maintenance** provides version updates, rollback, restart, test timeout, runtime log export/cleanup, **Frontend UI Bundle (Hot Update)**, and the temporary fallback link to the frozen legacy V2 interface (`/legacy/`). |
+
+> **Upgrading from the legacy V2 interface**: `/` now defaults to the V3 interface, with a one-time welcome/upgrade notice on first visit. If a workflow hits an unexpected blocker, open **System → Settings → About & Maintenance → Frontend UI Bundle (Hot Update)** and select **Temporarily switch back to Legacy UI (V2)** (`/legacy/`, frozen compatibility snapshot that receives no new features).
+
+For exact configuration behavior, see [AI and interface settings](https://github.com/diceframe/diceframe/blob/main/docs/en/ai-settings.md). These instructions follow the current main branch; older releases may have different menus.
 
 ## Content library and adventures
 
