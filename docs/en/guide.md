@@ -4,27 +4,6 @@
 
 Whether you are a GM preparing a new adventure or a player joining the table, this is the place to start. The sections below cover everyday tasks—from creating a game, taking actions, and rolling dice to using chat bots and updating DiceFrame. For code and development details, see the relevant technical guides.
 
-## Find your way around
-
-| Navigation | Everyday tasks |
-| --- | --- |
-| Overview | Create an adventure or resume a save. |
-| Play | Enter the current game, describe actions, and view the party, scenes and GM workspace. |
-| Characters | Manage this game's characters and NPCs, the shared card library and the character center. |
-| Content | World lore, Content library, Workshop, Content packages and Rules. |
-| Manage | Memory, Logs, Extension Hub and Settings. |
-
-Content and Manage are groups; the pages above open from them. In **Manage → Settings**, search sits at the top of the sidebar and opens the matching field. On phones, the category list can fold beneath it.
-
-| Settings group | Where to go |
-| --- | --- |
-| Models and AI | **Model API** saves providers and credentials; **Model Routing** assigns models and contains the folded Advanced generation settings. |
-| Connection and integrations | Network Proxy, Share Address, Bot API; Backend Connection appears in the standalone frontend. |
-| Security and privacy | Access Password and Security, including DiceFrame Hub and privacy. |
-| General | **General** combines interface language, speech, DF Agent and maintenance. **Game** stores new-game defaults. **Appearance** changes themes/backgrounds. **Honors Hall** lights community badges. **About** contains updates and restart controls. These are five separate pages in the same group, not children of General. |
-
-For exact configuration behavior, see [AI and interface settings](https://github.com/diceframe/diceframe/blob/main/docs/en/ai-settings.md). These instructions follow the current main branch; older releases may have different menus.
-
 ## First Launch
 
 Start the WebUI and open the address printed in the terminal, normally:
@@ -100,6 +79,27 @@ Once in the game, submit an action such as “I inspect the runes on the wall.�
 | Gal narrative | Dialogue / visual-novel style play |
 
 Rule names and translations are display-only and never change mechanics. See [Rules and dice](https://github.com/diceframe/diceframe/blob/main/docs/en/rules-and-dice.md) for adjudication and combat extensions.
+
+## Find your way around
+
+| Navigation | Everyday tasks |
+| --- | --- |
+| Overview | Create an adventure or resume a save. |
+| Play | Enter the current game, describe actions, and view the party, scenes and GM workspace. |
+| Characters | Manage this game's characters and NPCs, the shared card library and the character center. |
+| Content | World lore, Content library, Workshop, Content packages and Rules. |
+| Manage | Memory, Logs, Extension Hub and Settings. |
+
+Content and Manage are groups; the pages above open from them. In **Manage → Settings**, search sits at the top of the sidebar and opens the matching field. On phones, the category list can fold beneath it.
+
+| Settings group | Where to go |
+| --- | --- |
+| Models and AI | **Model API** saves providers and credentials; **Model Routing** assigns models and contains the folded Advanced generation settings. |
+| Connection and integrations | Network Proxy, Share Address, Bot API; Backend Connection appears in the standalone frontend. |
+| Security and privacy | Access Password and Security, including DiceFrame Hub and privacy. |
+| General | **General** combines interface language, speech, DF Agent and maintenance. **Game** stores new-game defaults. **Appearance** changes themes/backgrounds. **Honors Hall** lights community badges. **About** contains updates and restart controls. These are five separate pages in the same group, not children of General. |
+
+For exact configuration behavior, see [AI and interface settings](https://github.com/diceframe/diceframe/blob/main/docs/en/ai-settings.md). These instructions follow the current main branch; older releases may have different menus.
 
 ## Content library and adventures
 
