@@ -2,37 +2,48 @@
 
 [中文](../zh/bot-bridge-core.md) | English
 
-Bot Bridge connects DiceFrame to chat platforms. Adapters for NapCat/QQ, Discord, Telegram, and others handle each platform's messages and presentation while DiceFrame keeps the tabletop logic in one place.
+Bot Bridge connects DiceFrame to chat platforms. Adapters for QQ (OneBot v11/v12), Discord, Telegram, Slack, and others handle only platform messaging and rich presentation, while DiceFrame's shared core owns tabletop command dispatch, state diffing, and real-time synchronization.
 
-The code lives in `src/bots/bridge_core/`.
+The platform-neutral core lives in `src/bots/bridge_core/`; the OneBot v11/v12 protocol driver lives separately in `src/bots/onebot/`.
 
 ## Responsibilities
 
-- **HTTP API client** (`client.py`): calls DiceFrame REST endpoints for game creation and binding, actions, dice, payments, progression, and related operations.
-- **Session and player mapping store** (`store.py`): persistently maps a platform chat stream and user to a DiceFrame `game_key` and player UID.
-- **Trigger policy** (`triggers.py`): recognizes prefixes and filters events.
-- **Shared command matching** (`commands.py`): parses commands and routes them to business operations.
+Everything platform-neutral is built into `src/bots/bridge_core/` (exported from `src/bots/bridge_core/__init__.py`):
+
+- **HTTP & SSE client** (`client.py`): calls DiceFrame REST endpoints (game binding, character claims, actions, free rolls, manual roll checks, table speech, economy proposals, attribute allocation, AI hosting, GM directives, rollback) and exposes `iter_game_sse` for live SSE streams with `Last-Event-ID` cursor resume.
+- **Session and player mapping store** (`store.py`): persistently maps a platform chat stream and user to a DiceFrame `game_key` and player UID, plus dedup windows and SSE cursors.
+- **Trigger policy** (`triggers.py`): recognizes prefixes, bare commands, and compact dice shorthands such as `.r`.
+- **Shared command parsing** (`commands.py` + `command_lexicon.json`): data-driven bilingual command parsing and routing.
 - **Language resolution** (`language.py`): normalizes the game language and recognizes explicit Chinese or English commands before binding.
-- **Text presenters** (`presenters.py`): renders platform-neutral Chinese or English text and accepts a configurable `command_prefix`.
-- **Service orchestration** (`DiceFrameBridgeService` in `service.py`): coordinates the client, store, commands, and presenters for adapters.
+- **Text presenters** (`presenters.py` + `src/localization/locales/bots/bridge_core/`): renders localized text for actions, checks, free rolls, table speech, recaps, maps, and payments with a configurable `command_prefix`.
+- **Service orchestration** (`DiceFrameBridgeService` in `service.py`): coordinates the client, store, commands, and presenters for all adapters.
+- **Real-time SSE coordinator** (`BridgeSyncCoordinator` in `sse_sync.py`): manages per-stream live SSE subscriptions, single-flight event coalescing, exponential backoff reconnects, `event: revoked` cleanup, and polling fallback (`auto` / `sse` / `poll` modes).
+- **Platform-neutral projection differ & push sink** (`BridgeProjectionSyncer`, `BridgeSyncSink`, `BaseBridgeSyncSink`, `TextBridgeSyncSink` in `projection_sync.py`): owns state diffing, per-stream delivery cursors, `run_id` resets, in-flight rebind TOCTOU guards, retry-on-failure semantics, stale-binding eviction, and privacy scoping (payer-only payment DMs, public-only table speech and manual checks).
 
-## Adapter Responsibilities
+## Transport & Adapter Responsibilities
 
-An adapter only:
+- **OneBot v11/v12 driver (`src/bots/onebot/`)**: isolates protocol auto-detection between OneBot v11 (NapCat, Lagrange—both array segments and CQ-code strings) and OneBot v12 (SnowCatQQ, SnowLuma—`send_message`, `mention`, `upload_file` with `base64://` fallback), over both **Forward WebSocket** and **Reverse WebSocket** (with Bearer / `?access_token=` auth).
+- **Platform adapters (e.g. `plugins/qq-napcat`, or future Discord / Telegram plugins)** only:
+  - Convert platform events into `BridgeInput` and pass them to `DiceFrameBridgeService`;
+  - Implement `BridgeSyncSink` (or reuse `TextBridgeSyncSink` directly) to render pushed events into native UI (QQ PNG cards, Discord Embeds + Buttons, Telegram Markdown + Inline Keyboards);
+  - Handle platform config, rate pacing, plugin process lifecycle, and platform-specific DM flows.
 
-- Reads platform messages and extracts text, platform users, and chat streams.
-- Handles platform configuration, plugin lifecycle, and outgoing replies.
-- Implements platform-specific behavior such as NapCat image cards, direct-message delivery, and group-event synchronization.
+Both HTTP and SSE requests authenticate through `X-Bot-Token`. Managed plugins receive a host-generated internal token automatically; only standalone external bridges copy the global token from **System → Settings → Online & Integrations → Bot API**. `/api/bot/ping` verifies both URL and token independently from whether the built-in QQ plugin is enabled.
 
-Incoming events become `BridgeInput` values passed to `DiceFrameBridgeService`; the adapter sends the returned response through the platform.
+## Language & Built-in Commands
 
-The HTTP client authenticates through `X-Bot-Token`. The host generates and injects a separate internal token for each managed plugin. Only standalone external bridges copy the global token from **System → Settings → Online & Integrations → Bot API**. `/api/bot/ping` verifies both URL and token independently from whether QQ/NapCat is enabled.
+When binding succeeds, DiceFrame returns the game's language and the bridge stores it with the chat-stream binding. Help, status, recap, map, checks, speech, payment, character-creation, and error messages follow that language; legacy bindings without a language default to Chinese.
 
-## Language
+The shared core and built-in QQ / OneBot plugin accept both Chinese and English commands:
 
-When binding succeeds, DiceFrame returns the game's language and the bridge stores it with the chat-stream binding. Help, status, recap, map, payment, character-creation, and error messages then use that language. Existing bindings without a language field continue to default to Chinese.
-
-The shared core and QQ/NapCat currently accept both Chinese and English commands. English games can use commands such as `help`, `join`, `status`, `recap`, `map`, `pay`, `advance`, `away`, `back`, and `create character`; campaign actions remain natural-language text. The compatibility command `roll` only explains automatic adjudication and never confirms or rerolls a die. The game setting is authoritative, so the bridge does not repeatedly guess from each story action.
+- **Joining & queries**: `bind`, `join` (automatically hands unclaimed/AI seats back to human control), `invite`, `create character`, `AI character`, `status`, `recap`, `map`, `sense`, `attributes`, `add <attr> <n>`.
+- **Dice & checks**:
+  - Free rolls: `.r 1d20+2 Perception`, `roll 2d6` (recorded on the table);
+  - GM-requested manual checks: `checks` to list, `rollcheck [n]` to roll (pushed live via SSE when created in WebUI);
+  - Bare `roll`: resolves your first pending manual check if one awaits you, otherwise explains automatic adjudication and shows quick-roll syntax;
+  - Luck decisions: `luck` / `no luck`.
+- **Table speech & Q&A (no action consumed)**: `say <text>` (in-character), `ooc <text>` (out-of-character), `ask kp <question>` / `ask: <question>` (out-of-character GM Q&A).
+- **Economy & GM controls**: `pay`, `confirm pay [n]` / `reject pay [n]`, `away` / `back`, `advance`, `host <name>` / `unhost <name>`, `gm <directive>`, `rollback`.
 
 ## Trigger Policy
 
@@ -44,16 +55,13 @@ Explicit prefixes are supported by default:
 
 Each adapter decides whether a bare command after mentioning the bot is safe. Platforms where a mention may trigger another default reply should use `prefix_only`. Legacy bare-mention behavior should require an explicit option such as `mention_bare`, while help text continues to recommend prefixes.
 
-## Adding Another Platform
+## Adding Another Platform (Discord / Telegram / Slack)
 
-A Discord, Telegram, or other adapter does not need to reimplement tabletop behavior. It normally only needs to:
+A Discord, Telegram, or other adapter does not need to reimplement tabletop logic, state diffing, SSE subscriptions, or privacy filtering. Wire three shared building blocks:
 
-1. Convert a platform event into `BridgeInput`, including the channel, user, text, and mention state.
-2. Call `DiceFrameBridgeService`.
-3. Send the replies from `BridgeResult` back through the platform.
-4. Add optional platform presentation such as Discord slash commands, embeds, direct messages, or permission mapping.
-
-An adapter that needs rich cards, buttons, or proactive synchronization can follow the QQ adapter and reuse shared command matchers and presenters. Payment ownership, character claims, progression permissions, language, and DiceFrame API calls remain shared.
+1. **Command handling**: convert platform messages into `BridgeInput(stream_id=..., platform_user_id=..., text=..., mentioned_bot=...)`, call `DiceFrameBridgeService.handle(...)`, and send `BridgeResult.replies`.
+2. **Real-time push rendering**: plug in `TextBridgeSyncSink(send_stream_text=..., send_private_text=...)` for instant text/image sync, or subclass `BaseBridgeSyncSink` and override `on_round_advanced`, `on_manual_roll_prompt`, `on_table_speech`, `on_private_payment_prompt`, or `on_scene_image_changed` to render native Discord Embeds/Buttons or Telegram Inline Keyboards.
+3. **Sync lifecycle**: pass `BridgeProjectionSyncer(client, store, sink)` into `BridgeSyncCoordinator(client, store, sync_stream=syncer.sync_stream, on_revoked=syncer.handle_revoked)`, calling `coordinator.notify_bindings_changed()` on bind/unbind for live SSE push with automatic polling fallback.
 
 ## Plugin Extensions
 
@@ -68,7 +76,7 @@ platform message
 → platform delivery
 ```
 
-NapCat calls the extension route with its host-injected internal Bot token. The MaiBot plugin detects the protocol through `/api/bot/ping`, uses the same route when available, and keeps its legacy behavior otherwise. Failures, timeouts, and unhandled results fall back to built-in presentation.
+The built-in QQ / OneBot plugin calls the extension route with its host-injected internal Bot token. The MaiBot plugin detects the protocol through `/api/bot/ping`, uses the same route when available, and keeps its legacy behavior otherwise. Failures, timeouts, and unhandled results fall back to built-in presentation.
 
 Outputs may use `text`, `card`, or `image`. Dynamic images must be written under the plugin-specific runtime directory; DiceFrame validates the path, format, and 10 MB size limit before exposing an authenticated asset route. See the [plugin development guide](plugin-development.md#711-bot-bridge-extensions) for the protocol and example.
 
@@ -76,8 +84,7 @@ Extensions control chat commands and presentation only. Character state, rolls, 
 
 ## Current Status
 
-- NapCat/QQ uses the shared client, store, command matching, and presenters. Rich cards, direct messages, and platform synchronization remain in the QQ adapter.
-- The shared core and QQ/NapCat now support Chinese and English player-facing commands, help, and primary responses.
-- Presenter command text accepts `command_prefix`; QQ displays platform mentions, while generic examples use `跑团` for Chinese and `/df` for English.
-- **System → Plugins → Installed** (with header **Install Local Package** and **Rescan** buttons) supports `.dfplugin` installation, local rescanning, and uninstall. Package standards are documented in [plugin-development.md](plugin-development.md).
-- Bot Bridge extensions support `before_message`, `after_result`, and `render` in QQ/NapCat and the external MaiBot bridge.
+- **Built-in QQ / OneBot plugin (`qq-napcat`)**: powered by `src/bots/onebot/` (auto-detecting OneBot v11/v12 over Forward and Reverse WS for NapCat, SnowCatQQ, SnowLuma, and Lagrange) and real-time SSE sync via `BridgeSyncCoordinator` + `BridgeProjectionSyncer`; PNG cards and the DM AI character-draft wizard stay in the QQ adapter layer.
+- **Multi-platform sync foundation**: `BridgeProjectionSyncer`, `BridgeSyncSink`, `TextBridgeSyncSink`, and `BridgeSyncCoordinator` live in `bridge_core` so Discord, Telegram, and future adapters reuse one authoritative sync core.
+- **Offline full-stack verification**: loopback fake OneBot v11/v12 + fake DiceFrame HTTP/SSE test suites verify Forward/Reverse WS, protocol detection, image upload fallback, SSE push/cursor resume/revocation, and all gameplay commands with zero live QQ dependency.
+- **Plugin management & extensions**: **System → Plugins → Installed** supports `.dfplugin` install, rescan, and uninstall ([plugin-development.md](plugin-development.md)); Bot Bridge extensions support `before_message`, `after_result`, and `render`.

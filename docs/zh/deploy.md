@@ -95,13 +95,13 @@ docker compose build --no-cache
 
 ## QQ / NapCat
 
-Docker 版主服务仍然使用内置插件宿主。启用 QQ 插件时，Bot 作为主服务容器内的子进程运行，和 PC 版的插件生命周期一致。
+Docker 版主服务仍然使用内置插件宿主。启用内置 `QQ / OneBot` 插件（ID `qq-napcat`，兼容 NapCat、SnowCatQQ 雪猫、SnowLuma、Lagrange 等 OneBot v11/v12 协议端）时，Bot 作为主服务容器内的子进程运行，和 PC 版的插件生命周期一致。
 
 推荐流程：
 
 1. 先启动 WebUI：`docker compose up -d`
-2. 在 **系统 → 插件 → 已安装** 启用 `QQ / NapCat`
-3. 如果 NapCat 不在容器内，填写宿主机或 NAS 上可从容器访问的 `NAPCAT_HOST` / `NAPCAT_PORT`
+2. 在 **系统 → 插件 → 已安装** 启用 `QQ / OneBot (NapCat · SnowCatQQ)`
+3. 若使用正向 WS 且协议端不在容器内，填写宿主机或 NAS 上可从容器访问的 `NAPCAT_HOST` / `NAPCAT_PORT`（或完整 `NAPCAT_WS_URL`）；若使用反向 WS（`NAPCAT_CONNECTION_MODE=reverse_ws`），请把监听地址设为 `0.0.0.0` 并在 Compose 中映射对应端口供协议端连入。
 
 内置 QQ 插件不需要填写 DiceFrame Bot API Token，服务会自动生成并持久化。外部 MaiBot Bridge 可在 WebUI 的 **系统 → 设置 → 联机与集成 → Bot API 接入** 复制 Token。
 
@@ -113,9 +113,18 @@ TRPG_BOT_TOKEN=
 NAPCAT_HOST=192.168.1.10
 NAPCAT_PORT=3001
 NAPCAT_TOKEN=
+# 可选：auto | onebot11 | onebot12（默认 auto）
+NAPCAT_PROTOCOL=auto
+# 可选：forward_ws | reverse_ws（默认 forward_ws）
+NAPCAT_CONNECTION_MODE=forward_ws
+# 可选：正向 WS 完整地址（如 ws://192.168.1.10:3001/onebot/v12）或反向 WS 路径（默认 /onebot/ws）
+NAPCAT_WS_URL=
+NAPCAT_REVERSE_WS_PATH=/onebot/ws
+# 可选：auto（SSE 实时推送 + 轮询兜底）| sse | poll
+NAPCAT_SYNC_MODE=auto
 ```
 
-注意：Linux Docker 里 `127.0.0.1` 指容器自身，不是宿主机。NapCat 如果跑在宿主机，请填宿主机局域网 IP，或使用 compose 已映射的 `host.docker.internal`。
+注意：Linux Docker 里 `127.0.0.1` 指容器自身，不是宿主机。协议端如果跑在宿主机，正向 WS 请填宿主机局域网 IP 或 compose 已映射的 `host.docker.internal`；反向 WS 请监听 `0.0.0.0` 并暴露监听端口。
 
 ## PC 与 Docker 共存
 

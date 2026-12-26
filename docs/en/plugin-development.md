@@ -187,25 +187,26 @@ The restricted schema uses an object root with `properties`. Supported field typ
 
 ### 7.1 Channel Adapters
 
-Channel adapters connect QQ/NapCat, MaiBot, Discord, Telegram, or another chat stream and require an `entrypoint`. They call DiceFrame with `X-Bot-Token`. Managed plugins receive their own generated token through `TRPG_BOT_TOKEN`; an external bridge uses the global value copied from **System → Settings → Online & Integrations → Bot API**.
+Channel adapters connect QQ (OneBot v11/v12: NapCat, SnowCatQQ, SnowLuma, Lagrange), MaiBot, Discord, Telegram, Slack, or another chat stream and require an `entrypoint`. They authenticate both HTTP and live SSE (`GET /api/games/{game_key}/sse`) requests with `X-Bot-Token` and `X-Bot-Actor`. Managed plugins receive their own generated token through `TRPG_BOT_TOKEN`; an external bridge uses the global value copied from **System → Settings → Online & Integrations → Bot API**.
 
-Recommended modules:
+**Reuse `src/bots/bridge_core/`** rather than reimplementing API clients, command parsing, state diffing, or SSE loops:
+
+- Command dispatch & state: `DiceFrameClient`, `JsonBridgeStore`, `DiceFrameBridgeService`
+- Real-time push & diffing: `BridgeSyncCoordinator` (SSE-first with `Last-Event-ID` resume, `revoked` cleanup, and poll fallback) + `BridgeProjectionSyncer` + `BridgeSyncSink` / `TextBridgeSyncSink`
+- OneBot v11/v12 runtimes: reuse `src/bots/onebot/` for protocol auto-detection and Forward/Reverse WebSocket transport
+
+Recommended layout for a new platform adapter:
 
 ```text
 src/bots/<platform>/
-  config.py
-  transport.py
-  api_client.py
-  store.py
-  adapter.py
-  command_matchers.py
-  message_utils.py
-  presenters.py
-  delivery.py
-  main.py
+  config.py         # Platform config and env loading
+  transport.py      # Platform SDK / WebSocket / Webhook connection
+  sink.py           # Subclass BaseBridgeSyncSink or TextBridgeSyncSink (Embeds, Buttons, Cards)
+  adapter.py        # Platform event <-> BridgeInput glue
+  main.py           # Process entry, parent/generation watch, BridgeSyncCoordinator startup
 ```
 
-Adapters use HTTP rather than importing WebUI code, store platform mappings in plugin data, deduplicate persistent message IDs, handle reconnect/rate-limit/formatting behavior, and leave dice, state changes, and narrative progression to DiceFrame.
+Adapters use HTTP/SSE rather than importing WebUI code, store platform mappings in plugin data, deduplicate persistent message IDs, handle reconnect/rate-limit/formatting behavior, and leave dice, state changes, privacy scoping, and narrative progression to DiceFrame and `BridgeProjectionSyncer`. See [Shared Bot Bridge Core](bot-bridge-core.md) for the full wiring guide.
 
 ### 7.1.1 Bot Bridge Extensions
 

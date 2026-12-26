@@ -89,11 +89,11 @@ Managed-update-capable Docker/NAS installations with a compatible Python/system 
 
 ## QQ / NapCat
 
-The Docker deployment uses the same built-in plugin host. When enabled, QQ/NapCat runs as a child process inside the main service container.
+The Docker deployment uses the same built-in plugin host. When enabled, the built-in `QQ / OneBot` plugin (ID `qq-napcat`, compatible with NapCat, SnowCatQQ, SnowLuma, and Lagrange over OneBot v11/v12) runs as a child process inside the main service container.
 
 1. Start the WebUI with `docker compose up -d`.
-2. Enable QQ / NapCat under **System → Plugins → Installed**.
-3. If NapCat runs outside the container, use a host or NAS address reachable from the container for `NAPCAT_HOST` and `NAPCAT_PORT`.
+2. Enable `QQ / OneBot (NapCat · SnowCatQQ)` under **System → Plugins → Installed**.
+3. For Forward WS with a runtime outside the container, use a host or NAS address reachable from the container for `NAPCAT_HOST` and `NAPCAT_PORT` (or `NAPCAT_WS_URL`). For Reverse WS (`NAPCAT_CONNECTION_MODE=reverse_ws`), bind `NAPCAT_HOST=0.0.0.0` and publish the listening port in Compose so the OneBot runtime can connect in.
 
 The built-in QQ plugin does not require a manually entered DiceFrame Bot API Token. DiceFrame generates and persists it. An external MaiBot bridge copies the value from **System → Settings → Online & Integrations → Bot API**.
 
@@ -105,9 +105,18 @@ TRPG_BOT_TOKEN=
 NAPCAT_HOST=192.168.1.10
 NAPCAT_PORT=3001
 NAPCAT_TOKEN=
+# Optional: auto | onebot11 | onebot12 (default: auto)
+NAPCAT_PROTOCOL=auto
+# Optional: forward_ws | reverse_ws (default: forward_ws)
+NAPCAT_CONNECTION_MODE=forward_ws
+# Optional: full Forward WS URL (e.g. ws://192.168.1.10:3001/onebot/v12) or Reverse WS path (default: /onebot/ws)
+NAPCAT_WS_URL=
+NAPCAT_REVERSE_WS_PATH=/onebot/ws
+# Optional: auto (real-time SSE + poll fallback) | sse | poll
+NAPCAT_SYNC_MODE=auto
 ```
 
-Inside Linux containers, `127.0.0.1` refers to the container itself. For NapCat on the host, use the host LAN address or the mapped `host.docker.internal` name.
+Inside Linux containers, `127.0.0.1` refers to the container itself. For a runtime on the host, Forward WS should use the host LAN address or `host.docker.internal`; Reverse WS should listen on `0.0.0.0` with its port published.
 
 ## Using Desktop and Docker Data
 

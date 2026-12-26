@@ -266,34 +266,36 @@ ruleset-runtime
 
 ### 7.1 聊天桥接插件
 
-适用于 QQ/NapCat、MaiBot、Discord、Telegram 等聊天流接入。聊天桥接插件是进程型插件，必须提供 `entrypoint`。
+适用于 QQ（OneBot v11/v12：NapCat、SnowCatQQ 雪猫、SnowLuma、Lagrange）、MaiBot、Discord、Telegram、Slack 等聊天流接入。聊天桥接插件是进程型插件，必须提供 `entrypoint`。
 
-聊天桥接调用 DiceFrame HTTP API 时使用请求头 `X-Bot-Token`。由 DiceFrame 托管的插件会得到独立、自动生成的内部 Token，插件作者和用户都不需要填写；QQ / NapCat 因此不依赖设置页的全局 Token。只有完全运行在 DiceFrame 之外的程序，才使用管理员从 **系统 → 设置 → 联机与集成 → Bot API 接入** 复制的全局 Token。
+聊天桥接调用 DiceFrame HTTP 与 SSE API（如 `GET /api/games/{game_key}/sse`）时统一使用请求头 `X-Bot-Token` 与 `X-Bot-Actor`。由 DiceFrame 托管的插件会得到独立、自动生成的内部 Token，插件作者和用户都不需要填写；内置 QQ / OneBot 插件因此不依赖设置页的全局 Token。只有完全运行在 DiceFrame 之外的程序，才使用管理员从 **系统 → 设置 → 联机与集成 → Bot API 接入** 复制的全局 Token。
 
-推荐结构：
+**优先复用共享底座（`src/bots/bridge_core/`）**，避免重复实现 HTTP 客户端、命令解析、状态差分或 SSE 同步：
+
+- 指令与业务：`DiceFrameClient`、`JsonBridgeStore`、`DiceFrameBridgeService`
+- 实时推送与差分：`BridgeSyncCoordinator`（SSE 优先 + `Last-Event-ID` 断点续传 + `revoked` 清理 + 轮询兜底）+ `BridgeProjectionSyncer` + `BridgeSyncSink` / `TextBridgeSyncSink`
+- OneBot v11/v12 协议端：可直接复用 `src/bots/onebot/` 的编解码与正/反向 WS 传输驱动
+
+推荐结构（以新平台适配器为例，核心逻辑全部委托给 `bridge_core`）：
 
 ```text
 src/bots/<platform>/
-  config.py
-  transport.py
-  api_client.py
-  store.py
-  adapter.py
-  command_matchers.py
-  message_utils.py
-  presenters.py
-  delivery.py
-  main.py
+  config.py         # 平台配置与环境变量解析
+  transport.py      # 平台 SDK / WebSocket / Webhook 连接
+  sink.py           # 继承 BaseBridgeSyncSink / TextBridgeSyncSink（渲染 Embed、按钮或卡片）
+  adapter.py        # 平台消息 <-> BridgeInput 胶水层
+  main.py           # 进程入口、父进程/宿主世代监控、启动 BridgeSyncCoordinator
 ```
 
 要求：
 
-- 只通过 DiceFrame HTTP API 工作，不直接 import `src.webui`。
-- 平台用户与游戏角色映射保存在插件数据目录。
+- 只通过 DiceFrame HTTP / SSE API 工作，不直接 import `src.webui`。
+- 平台用户与游戏角色映射保存在插件数据目录（推荐复用 `JsonBridgeStore`）。
 - 消息事件必须用平台 `message_id` 去重，并持久化有限窗口。
-- 平台断线重连、限速、消息格式转换由插件负责。
-- 骰点、状态变化、剧情推进由 DiceFrame 服务端完成。
+- 平台断线重连、限速、富文本/按钮格式转换由插件负责。
+- 骰点、状态变化、剧情推进与隐私过滤规则由 DiceFrame 服务端与 `BridgeProjectionSyncer` 保持权威一致。
 - HTTP 字段保持向后兼容；新增平台不得要求 Web 前端改用平台专属字段。
+- 详见 [Bot Bridge 共享核心](bot-bridge-core.md)。
 
 ### 7.1.1 Bot Bridge 扩展插件
 
