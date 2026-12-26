@@ -262,17 +262,17 @@ In multiplayer, the player who is paying confirms the purchase. The purchase com
 
 ## Chat Bot
 
-DiceFrame can connect a Web game to QQ group chat through the built-in QQ/NapCat plugin. The adapter uses HTTP APIs and does not read saves directly.
+DiceFrame can connect a Web game to QQ group chat through the built-in `QQ / OneBot (NapCat · SnowCatQQ)` plugin (plugin ID `qq-napcat`), supporting **OneBot v11** (NapCat, Lagrange) and **OneBot v12** (SnowCatQQ, SnowLuma) over both **Forward WebSocket** and **Reverse WebSocket**, with **real-time SSE sync** and automatic polling fallback. The adapter uses HTTP and SSE APIs and does not read saves directly.
 
-1. Open QQ / NapCat under **System → Plugins → Installed**.
-2. Enter the NapCat WebSocket address, port, and token.
-3. Enable QQ / NapCat.
-4. Copy the Bot binding command from the game page.
-5. Send it to the target group.
+1. Open `QQ / OneBot (NapCat · SnowCatQQ)` under **System → Plugins → Installed**.
+2. Configure the protocol (recommended: **Auto-detect** for both v11 and v12), WebSocket mode (Forward WS or Reverse WS), host, port, and `access_token` (or enter a full Forward WS URL such as `ws://127.0.0.1:3001/onebot/v12`).
+3. Enable the plugin and save (click **Restart** after changing connection settings).
+4. Copy the one-time Bot binding command from the game page.
+5. Send it to the target group to link the chat and start real-time SSE sync.
 
 The built-in plugin receives its DiceFrame Bot API Token automatically. For an external bridge such as MaiBot, copy the DiceFrame URL and token from **System → Settings → Online & Integrations → Bot API** into that bridge. Regenerating the token invalidates the old value.
 
-The Bot follows the current game's language for help, status, recap, map, payment, character-creation, and error messages. The examples below use the English commands; Chinese games retain the corresponding Chinese commands.
+The Bot follows the current game's language for help, status, recap, map, checks, table speech, payment, character-creation, and error messages. The examples below use the English commands; Chinese games retain the corresponding Chinese commands.
 
 ## Plugins and Market
 
@@ -327,28 +327,47 @@ The examples below use `@bot` for mentioning the Bot:
 @bot recap
 @bot map
 @bot status
+@bot attributes
+@bot add STR 1
 @bot sense
+@bot .r 1d20+2 Perception
+@bot checks
+@bot rollcheck
+@bot say Hold on, I hear footsteps behind the door
+@bot ooc Give me two minutes
 @bot ask kp is there anything unusual in this room?
+@bot luck
+@bot no luck
 @bot pay
 @bot confirm pay
 @bot reject pay
 @bot I inspect the runes on the wall
 @bot advance
+@bot host CharacterName
+@bot unhost CharacterName
+@bot gm give 5 hp to Erin
+@bot rollback
 @bot away
 @bot back
 ```
 
-- `join CharacterName`: bind the platform account to a Web character.
+- `join CharacterName`: bind the platform account to a Web character (automatically switches unclaimed/AI seats to human control).
 - `create character`: get character-creation instructions or an entry link.
 - `AI character`: generate a character draft for confirmation.
 - `invite`: send the player join link.
 - `recap`: show the public recap and recent turns.
 - `map`: show the current and known locations.
-- `status`: show the claimed character summary.
+- `status` / `attributes` / `add <attr> <n>`: show the claimed character summary or spend level-up attribute points.
 - `sense`: request character-private information, normally by direct message.
+- `.r <expr> [reason]` / `roll <expr>`: perform a free dice roll recorded on the table. Sending bare `roll` resolves your first pending manual check if one awaits you, or explains automatic adjudication.
+- `checks` / `rollcheck [n]`: view or roll GM-requested manual checks (pushed live via SSE when created in WebUI).
+- `say <text>` / `ooc <text>`: in-character or out-of-character table speech without consuming an action, synced with WebUI.
 - `ask kp <question>`: ask the GM out of character without acting. It uses only public story, rules, and what this character knows; it does not submit an action, advance the story, trigger a check, or consume this round's action.
-- `pay`: view pending payments; use `confirm pay` or `reject pay` to decide.
+- `luck` / `no luck`: spend Luck for a regular success or keep a failed check.
+- `pay`: view pending economy proposals; use `confirm pay [n]` or `reject pay [n]` to decide.
 - `advance`: let the GM or an authorized account advance.
+- `host <name>` / `unhost <name>`: hand a seat to server AI hosting or back to its human player (GM / authorized users).
+- `gm <directive>` / `rollback`: run a GM resource/revive/narrative directive or roll back the last round (GM / authorized users).
 - `away` / `back`: leave temporarily or resume participation.
 
 ## Chat Actions
@@ -361,7 +380,7 @@ Players may mention the Bot and send a natural-language action:
 
 Chat and Web use the same adjudication and full-table/manual progression flow. When a check is needed, the server rolls automatically and the Bot sends a compact line such as `🎲 Character · Strength Check d20=… vs DC … → Success`, followed by GM narration and recorded state changes.
 
-The compatibility command `roll` only explains this automatic flow; it never rolls again or confirms a pending die.
+For standalone dice rolls outside action adjudication, use `@bot .r 1d20+2 Perception` (or `@bot roll 2d6`), or `@bot rollcheck` when the GM posts a manual roll request. Sending bare `@bot roll` resolves your first pending manual check if one exists, otherwise it explains the automatic check flow.
 
 ## Private Information
 
@@ -417,7 +436,7 @@ The character may be dead, not joined to the game, waiting during resolution, or
 
 ### The Bot does not respond
 
-Confirm that QQ/NapCat is enabled, then check the NapCat WebSocket host, port, and token. The group must also be bound to a game.
+Confirm that the `QQ / OneBot` plugin is enabled, then verify the WebSocket mode (Forward vs Reverse WS), protocol (recommended: `auto`), host/port (or full `ws_url`/path), and `access_token` match your NapCat / SnowCatQQ / SnowLuma setup. The group must also be bound to a game.
 
 ### Group chat does not progress
 
