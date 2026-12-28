@@ -4,7 +4,7 @@
 
 本教程面向**云服务器（VPS）、NAS（群晖 / 飞牛 fnOS / 威联通 / 绿联 / Unraid / 1Panel）以及 Linux 宿主机**用户，按步骤带你把 DiceFrame 跑起来并完成首次登录与公网反代。
 
-> **只打算在自己电脑（Windows / macOS）上玩？** 直接前往 [GitHub Releases](https://github.com/diceframe/diceframe/releases) 下载对应桌面版或便携版即可，不需要折腾 Docker。
+> **只打算在自己的 Windows 电脑上玩？** 直接前往 [GitHub Releases](https://github.com/diceframe/diceframe/releases) 下载对应桌面版或便携版即可，不需要折腾 Docker。
 
 ---
 
