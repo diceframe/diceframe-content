@@ -45,7 +45,7 @@ name: diceframe
 
 services:
   web:
-    # Official GHCR image; Docker Hub mirror is also available: falconku/diceframe:latest
+    # Official GHCR image; for NAS registries or Docker Hub mirrors, prefer: falconku/diceframe:latest
     image: ghcr.io/diceframe/diceframe:latest
     container_name: diceframe-web
     restart: unless-stopped
@@ -133,7 +133,7 @@ Works for **Synology Container Manager, fnOS, QNAP Container Station, UGREEN, Un
 
 | Field | Value | Notes |
 |---|---|---|
-| **Image** | `ghcr.io/diceframe/diceframe:latest` | Alternative Docker Hub image: `falconku/diceframe:latest` |
+| **Image** | `falconku/diceframe:latest` | **Recommended for NAS** — searchable directly on Docker Hub in NAS container UIs and works with registry mirrors; GHCR alternative: `ghcr.io/diceframe/diceframe:latest` |
 | **Port Mapping** | Host `9876` → Container `9876` (TCP) | Host port can be changed (e.g. `8080`); keep container port `9876` |
 | **Volume Mount** | Host `/your/path/diceframe/data` → Container `/app/data` | **Required** (read/write); stores all saves, settings & plugins |
 | **Environment** | `TZ=UTC` (or your IANA timezone) | Controls log timestamps |
@@ -153,7 +153,7 @@ docker run -d \
   --add-host=host.docker.internal:host-gateway \
   -e TZ=UTC \
   -e TRPG_ACCESS_TOKEN="replace-with-your-password" \
-  ghcr.io/diceframe/diceframe:latest
+  falconku/diceframe:latest
 ```
 
 Then visit `http://<your-nas-or-server-ip>:9876`.
@@ -323,7 +323,7 @@ docker compose up -d
 ```
 
 - **NAS UI / `docker run`**: Pull the new image and recreate the container while keeping the same ports, environment variables, and `/app/data` mount.
-- **Specific or preview tags**: `latest` tracks stable releases only. Pin explicit version tags (e.g. `ghcr.io/diceframe/diceframe:5.0.8` or `falconku/diceframe:5.0.8`) when targeting a specific or preview release.
+- **Specific or preview tags**: `latest` tracks stable releases only. Pin explicit version tags (e.g. `falconku/diceframe:5.0.8` or `ghcr.io/diceframe/diceframe:5.0.8`) when targeting a specific or preview release.
 
 For detailed rollback and migration semantics, see [Application Updates](https://github.com/diceframe/diceframe/blob/main/docs/en/updates.md).
 

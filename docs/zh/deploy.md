@@ -45,7 +45,8 @@ name: diceframe
 
 services:
   web:
-    # 默认官方源（GHCR）；若拉取缓慢，可改为 Docker Hub 源：falconku/diceframe:latest
+    # 官方镜像：GHCR 为 ghcr.io/diceframe/diceframe:latest
+    # NAS 或国内服务器更推荐直接用 Docker Hub 源（便于检索与配置镜像加速）：falconku/diceframe:latest
     image: ghcr.io/diceframe/diceframe:latest
     container_name: diceframe-web
     restart: unless-stopped
@@ -132,7 +133,7 @@ docker compose up -d --build
 
 | 配置项 | 填写内容 | 说明 |
 |---|---|---|
-| **镜像（Image）** | `ghcr.io/diceframe/diceframe:latest` | 拉取慢可改用 `falconku/diceframe:latest` |
+| **镜像（Image）** | `falconku/diceframe:latest` | **NAS 首选 Docker Hub 官方源**，在面板“注册表/镜像仓库”里直接搜 `falconku/diceframe` 即可下载，也更易配合镜像加速；海外环境也可用 `ghcr.io/diceframe/diceframe:latest` |
 | **端口映射（Ports）** | 宿主机 `9876` → 容器 `9876`（TCP） | 宿主机端口可改（如 `8080`），容器端口保持 `9876` |
 | **存储卷（Volumes）** | 宿主机 `/你的路径/diceframe/data` → 容器 `/app/data` | **必填**，确保读写权限，所有存档和插件都在里面 |
 | **环境变量（Env）** | `TZ=Asia/Shanghai` | 日志与定时任务时区 |
@@ -152,7 +153,7 @@ docker run -d \
   --add-host=host.docker.internal:host-gateway \
   -e TZ=Asia/Shanghai \
   -e TRPG_ACCESS_TOKEN="请替换为你自己的登录密码" \
-  ghcr.io/diceframe/diceframe:latest
+  falconku/diceframe:latest
 ```
 
 启动后访问 `http://<你的NAS或服务器IP>:9876`，输入刚才设置的密码登录即可。
@@ -322,7 +323,7 @@ docker compose up -d
 ```
 
 - **NAS 面板 / `docker run` 部署**：保留原来的端口、环境变量和 `/app/data` 挂载，拉取最新镜像后重新创建容器即可。
-- **拉取指定版本 / 预览版**：`latest` 只跟随正式版；如需指定版本或体验预览版，把镜像标签写成具体版本号（例如 `ghcr.io/diceframe/diceframe:5.0.8` 或 `falconku/diceframe:5.0.8`）。
+- **拉取指定版本 / 预览版**：`latest` 只跟随正式版；如需指定版本或体验预览版，把镜像标签写成具体版本号（例如 `falconku/diceframe:5.0.8` 或 `ghcr.io/diceframe/diceframe:5.0.8`）。
 
 更详细的版本回滚与数据迁移规则见[应用更新说明](https://github.com/diceframe/diceframe/blob/main/docs/zh/updates.md)。
 
