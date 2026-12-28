@@ -1,136 +1,403 @@
-# Docker and Linux Deployment
+# Docker, NAS & Linux Deployment Guide
 
 [中文](../zh/deploy.md) | English
 
-Docker is optional. If you prefer running DiceFrame directly on your computer, Windows, macOS, and Linux can still start it with:
+This step-by-step guide walks you through deploying DiceFrame on a **Linux VPS, NAS (Synology / fnOS / QNAP / UGREEN / Unraid / 1Panel), or Linux desktop/server**, including first-time login, HTTPS reverse proxy, updates, and troubleshooting.
+
+> **Just want to play on your own Windows or macOS computer?** Download the desktop or portable build from [GitHub Releases](https://github.com/diceframe/diceframe/releases) — you do not need Docker.
+
+---
+
+## Choose Your Deployment Method
+
+| Environment / Goal | Recommended Method | Default Port | Highlights |
+|---|---|---:|---|
+| Linux VPS / machine with Docker | **Option 1: Docker Compose (Recommended)** | `9876` | **No `git clone` required**, ready in 3 minutes, supports in-app managed updates & rollback |
+| Synology / fnOS / QNAP / UGREEN / Unraid / 1Panel | **Option 2: NAS UI / `docker run`** | `9876` | Point-and-click form or single command; saves stay on the host volume |
+| Lightweight Linux server without Docker | **Option 3: Native Python + `systemd`** | `18000` | Run directly in a Python virtualenv as a background service |
+| Host only the static WebUI on Cloudflare Pages | [Deploying the WebUI Separately](standalone-webui.md) | Backend port | Optional static frontend; works with any backend setup on this page |
+
+---
+
+## Option 1: Docker Compose (Recommended, 3-Minute Setup)
+
+You only need an empty folder and a `docker-compose.yml` file — **no need to clone the entire repository**.
+
+### Step 1: Verify Docker & Compose
 
 ```bash
-pip install -r requirements.txt
-python web_server.py
+docker --version
+docker compose version
 ```
 
-When run directly on a desktop OS, `python web_server.py` prints a ready-URL banner at the end of startup and opens the default browser automatically; headless Linux, SSH, Docker, or runs with `TRPG_NO_BROWSER=1` / `--no-browser` skip opening a browser.
+If either command is missing, install Docker Engine first via the [official Docker documentation](https://docs.docker.com/engine/install/).
 
-The container stores runtime data in `/app/data`; Compose maps it to `./data` in the project directory. Saves, settings, access credentials, and plugin runtime data remain on the host when the image is rebuilt. User-installed plugin source code lives under `/app/data/plugin-packages/` and is preserved with the data volume across image upgrades or container rebuilds; `/app/plugins` holds only built-in and example plugins and is updated with the image.
+### Step 2: Create a Folder and `docker-compose.yml`
 
-If only the browser application should be hosted on Cloudflare Pages or another static host while the backend remains on your own device, see [Deploying the WebUI Separately](standalone-webui.md). That mode is optional and does not change the Windows, Linux, or Docker deployment described here.
+```bash
+mkdir -p ~/diceframe && cd ~/diceframe
+```
 
-## Quick Start
+Create `docker-compose.yml` with the following contents:
 
-Using the published image:
+```yaml
+name: diceframe
 
-Compose commands must be run from a DiceFrame deployment directory containing `docker-compose.yml`. Clone the repository or download and extract a source archive from GitHub Releases, then enter its root directory:
+services:
+  web:
+    # Official GHCR image; Docker Hub mirror is also available: falconku/diceframe:latest
+    image: ghcr.io/diceframe/diceframe:latest
+    container_name: diceframe-web
+    restart: unless-stopped
+    ports:
+      # Left: host port (change if needed, e.g. 8080); Right: container port (keep 9876)
+      - "9876:9876"
+    extra_hosts:
+      # Lets the container reach host services (Ollama, NapCat, proxy) via host.docker.internal
+      - "host.docker.internal:host-gateway"
+    environment:
+      TZ: "Asia/Shanghai"
+      # Recommended on remote servers/NAS: set your own login password here.
+      # Leave blank to auto-generate one into ./data/access_token.txt on first start.
+      TRPG_ACCESS_TOKEN: ""
+      # Optional outbound HTTP proxy, e.g. http://host.docker.internal:7890
+      TRPG_PROXY_URL: ""
+    volumes:
+      # All saves, settings, credentials, user-installed plugins, and updater data live here
+      - ./data:/app/data
+```
+
+> **Note:** When using the published image standalone, **only mount `./data:/app/data`**. Do not mount an empty `./plugins:/app/plugins` directory. Built-in example plugins are bundled with the image, and user-installed plugins are stored under `./data/plugin-packages/` so they persist across upgrades.
+
+### Step 3: Pull and Start
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Check startup logs until the ready banner appears:
+
+```bash
+docker compose logs -f
+```
+
+Press `Ctrl + C` to exit log streaming (the container keeps running in the background).
+
+### Step 4: Open the WebUI and Sign In
+
+Open in your browser:
+
+```text
+http://<your-server-ip-or-localhost>:9876
+```
+
+- **Opening locally via `http://localhost:9876`**: If `TRPG_ACCESS_TOKEN` is unset, the login page guides you to create your own password directly.
+- **Opening remotely via server / NAS IP**:
+  - Use the `TRPG_ACCESS_TOKEN` you set in Step 2; or
+  - If you left it blank, read the generated initial token on the host:
+
+```bash
+cat ~/diceframe/data/access_token.txt
+```
+
+<details>
+<summary>Advanced: Building from a cloned repository or using bundled TLS override files</summary>
+
+Clone the repository and start from its root directory:
 
 ```bash
 git clone --depth 1 https://github.com/diceframe/diceframe.git
 cd diceframe
-test -f docker-compose.yml
-```
-
-For an extracted source archive, replace `cd diceframe` with its actual directory. The final command should produce no output when the directory is correct.
-
-> After starting DiceFrame, add providers under **System → Settings → Model API → AI Providers**, then assign models under **System → Settings → Model Routing**. `.env` configures deployment options such as ports; old AI endpoint/key/model environment variables are no longer activated or automatically converted. See [the user guide](guide.md) for provider setup.
-
-```bash
 cp .env.example .env
-# Edit .env only for deployment options such as the host port.
+# Edit .env for host port, TRPG_ACCESS_TOKEN, or TLS options
 docker compose pull
 docker compose up -d
 ```
 
-The default Compose setup and the `latest` tag track stable releases only. Preview builds are also published to GHCR and Docker Hub, but require a full explicit version tag and never replace `latest`:
-
-```bash
-docker pull ghcr.io/diceframe/diceframe:4.0.1-beta.1
-docker pull falconku/diceframe:4.0.1-beta.1
-```
-
-For optional vector memory, 3.3.0+ prefers the **built-in local model**: download and enable it directly under **System → Settings → Model Routing** (restricted networks can configure a **Custom model mirror / download URL** inside the card, still verified by official SHA-256); it runs inside the container and needs no external service (Ollama is no longer required). To keep using an external embedding provider, first save its address, key and model catalog under **System → Settings → Model API**. Then enable Vector Memory under **Model Routing**, select that provider/model, set the maximum input if needed and test the connection. In Docker, an Ollama provider can use `http://host.docker.internal:11434` or another reachable host address; `127.0.0.1` inside the container refers to the container itself. Local providers may leave the key empty. Configure AI roles in the WebUI rather than through old embedding environment variables.
-
-For local speech, switch the TTS role to Local Offline Multi-Voice (Kokoro · On-Demand) under **System → Settings → Model Routing** (also manageable under **System → Settings → Voice & Narration**). The weights are about 180 MB, are not bundled in the image, and are downloaded into the mounted `data/` directory; custom mirror / GitHub Release base URLs and **Install from local ZIP** are both supported. If Runtime needed appears after the download, select Install offline runtime to install sherpa-onnx; managed Docker places it into the container runtime without manual `pip`. Synthesis still runs inside the container with no extra service or address. External options such as Kokoro-FastAPI remain available; see [Optional voice features](voice.md).
-
-Open `http://localhost:9876`. To change the host port:
-
-```env
-DICEFRAME_HTTP_PORT=8080
-```
-
-Then open `http://localhost:8080`. The internal port remains `9876`, keeping WebUI, plugin-host, and internal API addresses stable.
-
-## Common Commands
-
-Run these commands from the same deployment directory:
-
-```bash
-docker compose pull
-docker compose up -d
-docker compose logs -f
-docker compose down
-```
-
-`no configuration file provided: not found` is not an image failure; it means the current directory has no Compose file. Change to the original deployment directory and verify that `docker-compose.yml` exists. If the container was originally created with `docker run` or a NAS container manager, these Compose commands do not apply. Preserve the original ports, environment variables, and `data` mount, pull the new image, and recreate the container through the original deployment method.
-
-To rebuild an image after changing the local source:
+To rebuild locally after modifying source files:
 
 ```bash
 docker compose up -d --build
-docker compose build --no-cache
 ```
 
-Managed-update-capable Docker/NAS installations with a compatible Python/system runtime can apply ordinary application updates (as well as frontend UI bundle hot updates) from **System → Settings → About & Maintenance**; failed candidate validation restores the previous program and its readable data. Legacy baseline images or base-runtime changes require pulling an image and recreating the container with its original `data/` mount, ports, and environment. Back up the complete `data/` directory, including `data/_updater`, before upgrading. See [Application Updates](https://github.com/diceframe/diceframe/blob/main/docs/en/updates.md) for installation-specific steps, retained datasets, and rollback behavior.
+</details>
 
-## Data and Secrets
+---
 
-- `./data` is runtime storage and is excluded by `.gitignore` and `.dockerignore`.
-- `.env` contains machine-specific deployment settings and is also excluded.
-- `.env.example` is public and must not contain real API keys, tokens, group IDs, or private addresses.
-- Without `TRPG_ACCESS_TOKEN`, DiceFrame generates an initial access password in `./data/access_token.txt`. If you first open the WebUI directly via host loopback (`http://localhost:9876` without reverse-proxy forwarding headers), the login page also lets you set your own password immediately; remote or NAS IP first access still uses `./data/access_token.txt` or `TRPG_ACCESS_TOKEN`.
-- To reset a forgotten WebUI password, create `./data/reset_access_password.txt`, put the new password inside, and restart. DiceFrame removes the file after a successful reset.
+## Option 2: NAS Container UI / One-Line `docker run`
 
-## QQ / NapCat
+Works for **Synology Container Manager, fnOS, QNAP Container Station, UGREEN, Unraid, and 1Panel**.
 
-The Docker deployment uses the same built-in plugin host. When enabled, the built-in `QQ / OneBot` plugin (ID `qq-napcat`, compatible with NapCat, SnowCatQQ, SnowLuma, and Lagrange over OneBot v11/v12) runs as a child process inside the main service container.
+### NAS UI Field Reference
 
-1. Start the WebUI with `docker compose up -d`.
-2. Enable `QQ / OneBot (NapCat · SnowCatQQ)` under **System → Plugins → Installed**.
-3. For Forward WS with a runtime outside the container, use a host or NAS address reachable from the container for `NAPCAT_HOST` and `NAPCAT_PORT` (or `NAPCAT_WS_URL`). For Reverse WS (`NAPCAT_CONNECTION_MODE=reverse_ws`), bind `NAPCAT_HOST=0.0.0.0` and publish the listening port in Compose so the OneBot runtime can connect in.
+| Field | Value | Notes |
+|---|---|---|
+| **Image** | `ghcr.io/diceframe/diceframe:latest` | Alternative Docker Hub image: `falconku/diceframe:latest` |
+| **Port Mapping** | Host `9876` → Container `9876` (TCP) | Host port can be changed (e.g. `8080`); keep container port `9876` |
+| **Volume Mount** | Host `/your/path/diceframe/data` → Container `/app/data` | **Required** (read/write); stores all saves, settings & plugins |
+| **Environment** | `TZ=UTC` (or your IANA timezone) | Controls log timestamps |
+| **Environment (Recommended)** | `TRPG_ACCESS_TOKEN=your-password` | Lets you sign in immediately from any remote browser |
+| **Restart Policy** | `unless-stopped` (or Always) | Automatically starts after NAS reboot |
 
-The built-in QQ plugin does not require a manually entered DiceFrame Bot API Token. DiceFrame generates and persists it. An external MaiBot bridge copies the value from **System → Settings → Online & Integrations → Bot API**.
-
-Optional initial values:
-
-```env
-# Optional fixed global Bot API Token; leave empty for automatic generation.
-TRPG_BOT_TOKEN=
-NAPCAT_HOST=192.168.1.10
-NAPCAT_PORT=3001
-NAPCAT_TOKEN=
-# Optional: auto | onebot11 | onebot12 (default: auto)
-NAPCAT_PROTOCOL=auto
-# Optional: forward_ws | reverse_ws (default: forward_ws)
-NAPCAT_CONNECTION_MODE=forward_ws
-# Optional: full Forward WS URL (e.g. ws://192.168.1.10:3001/onebot/v12) or Reverse WS path (default: /onebot/ws)
-NAPCAT_WS_URL=
-NAPCAT_REVERSE_WS_PATH=/onebot/ws
-# Optional: auto (real-time SSE + poll fallback) | sse | poll
-NAPCAT_SYNC_MODE=auto
-```
-
-Inside Linux containers, `127.0.0.1` refers to the container itself. For a runtime on the host, Forward WS should use the host LAN address or `host.docker.internal`; Reverse WS should listen on `0.0.0.0` with its port published.
-
-## Using Desktop and Docker Data
-
-Direct desktop use reads the project's `data/`; Compose maps the same `./data`. Switching between them therefore keeps the same saves and settings.
-
-For a separate Docker environment:
+### Or Start With a Single `docker run` Command
 
 ```bash
-TRPG_DATA_DIR=./data-docker docker compose up
+mkdir -p ~/diceframe/data
+
+docker run -d \
+  --name diceframe-web \
+  --restart unless-stopped \
+  -p 9876:9876 \
+  -v ~/diceframe/data:/app/data \
+  --add-host=host.docker.internal:host-gateway \
+  -e TZ=UTC \
+  -e TRPG_ACCESS_TOKEN="replace-with-your-password" \
+  ghcr.io/diceframe/diceframe:latest
 ```
 
-or change the Compose volume:
+Then visit `http://<your-nas-or-server-ip>:9876`.
 
-```yaml
-volumes:
-  - ./data-docker:/app/data
+---
+
+## Option 3: Native Linux Deployment (Without Docker)
+
+Requires **Python 3.11+**.
+
+### Step 1: Download & Install Dependencies
+
+Download and extract the latest source archive from [GitHub Releases](https://github.com/diceframe/diceframe/releases) (or clone the repo):
+
+```bash
+git clone --depth 1 https://github.com/diceframe/diceframe.git ~/diceframe
+cd ~/diceframe
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
 ```
+
+### Step 2: Test Run
+
+```bash
+TRPG_NO_BROWSER=1 python web_server.py
+```
+
+- Native runs listen on `0.0.0.0:18000` by default (override with `TRPG_WEB_PORT`).
+- Desktop launches auto-open the default browser; headless Linux, SSH, Docker, or `--no-browser` / `TRPG_NO_BROWSER=1` skip opening a browser.
+- Verify `http://<server-ip>:18000` loads, then press `Ctrl + C`.
+
+### Step 3: Run in Background With `systemd`
+
+Create `/etc/systemd/system/diceframe.service` (replace `<user>` and paths with your actual user/directory):
+
+```ini
+[Unit]
+Description=DiceFrame Web Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=<user>
+WorkingDirectory=/home/<user>/diceframe
+Environment=TRPG_NO_BROWSER=1
+Environment=TRPG_WEB_PORT=18000
+Environment=TRPG_ACCESS_TOKEN=replace-with-your-password
+ExecStart=/home/<user>/diceframe/.venv/bin/python /home/<user>/diceframe/web_server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable and start the service:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now diceframe
+sudo systemctl status diceframe
+```
+
+Stream logs with `journalctl -u diceframe -f`.
+
+---
+
+## First-Login Setup (3 Quick Steps)
+
+AI connections are configured inside the WebUI — **legacy AI endpoint/key environment variables in `.env` are no longer supported**.
+
+1. **Add an AI Provider**: Go to **System → Settings → Model API → AI Providers**, choose a preset or enter Base URL + API Key, save, and fetch/add models.
+2. **Assign Your Primary Model**: Go to **System → Settings → Model Routing**, pick your primary model, test the connection, and save.
+3. **Optional Memory & Local Voice**:
+   - **Vector Memory**: In **System → Settings → Model Routing**, the built-in local embedding model (~24 MB) runs directly inside the container with no external service required (custom mirror URL supported). If you prefer external Ollama on the host, set Base URL to `http://host.docker.internal:11434` (API key can stay empty).
+   - **Offline Voice (Kokoro)**: Enable **Kokoro** under **Model Routing** or **Voice & Speech** (~180 MB downloaded into mounted `data/`). If it prompts to install the offline runtime, click the one-click install button — managed Docker installs `sherpa-onnx` automatically inside the runtime without manual `pip`.
+
+See the [User Guide](guide.md) and [Voice Features](voice.md) for full configuration details.
+
+---
+
+## Public Domain & HTTPS Reverse Proxy (Recommended)
+
+For public access — especially if players connect from phones or use microphone/voice features that require HTTPS — put Caddy or Nginx in front of DiceFrame.
+
+### Caddy (Automatic HTTPS in 4 Lines)
+
+Add to `/etc/caddy/Caddyfile`:
+
+```caddyfile
+dice.example.com {
+    reverse_proxy 127.0.0.1:9876 {
+        flush_interval -1
+    }
+}
+```
+
+Reload with `sudo systemctl reload caddy`. `flush_interval -1` ensures SSE streaming outputs smoothly token by token.
+
+### Nginx
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name dice.example.com;
+
+    ssl_certificate     /path/to/fullchain.pem;
+    ssl_certificate_key /path/to/privkey.pem;
+
+    # Allow uploading modules, portraits, and battlemaps
+    client_max_body_size 100m;
+
+    location / {
+        proxy_pass http://127.0.0.1:9876;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # WebSocket support
+        proxy_set_header Upgrade           $http_upgrade;
+        proxy_set_header Connection        "upgrade";
+
+        # Critical: disable buffering so SSE streaming does not stall
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+}
+```
+
+> **Built-in TLS option:** If you deploy from the full repository Compose files, you can also enable built-in Let's Encrypt (`TRPG_TLS_MODE=lets_encrypt`) with `docker-compose.acme-challenge.yml` (requires public port 80 mapped to host port 80; see `.env.example`).
+
+---
+
+## Maintenance: Backups, Updates & Password Reset
+
+### 1. Backing Up Data
+
+Everything persistent lives inside the mounted `./data` directory: saves, settings, credentials, user-installed plugins (`data/plugin-packages/`), and managed-update metadata (`data/_updater/`).
+
+- Stop the service (`docker compose stop`), archive the **entire `./data` directory**, then start it back up.
+- **Do not exclude or manually delete `data/_updater/`** — managed Docker keeps versioned data bindings and rollback snapshots there.
+
+### 2. Updating DiceFrame
+
+**Regular app updates (easiest, inside WebUI):**
+
+- Go to **System → Settings → About & Maintenance** to check for and apply updates directly.
+- Managed Docker performs health checks and automatically rolls back on failure; frontend-only UI bundles can also hot-update on the same page without restarting.
+
+**Pulling a new Docker image (base runtime upgrades or manual updates):**
+
+- **Docker Compose** (run inside the directory containing `docker-compose.yml`):
+
+```bash
+cd ~/diceframe
+docker compose pull
+docker compose up -d
+```
+
+- **NAS UI / `docker run`**: Pull the new image and recreate the container while keeping the same ports, environment variables, and `/app/data` mount.
+- **Specific or preview tags**: `latest` tracks stable releases only. Pin explicit version tags (e.g. `ghcr.io/diceframe/diceframe:5.0.8` or `falconku/diceframe:5.0.8`) when targeting a specific or preview release.
+
+For detailed rollback and migration semantics, see [Application Updates](https://github.com/diceframe/diceframe/blob/main/docs/en/updates.md).
+
+### 3. Resetting a Forgotten Password
+
+Create `reset_access_password.txt` inside the mounted `data/` directory containing your new password, then restart:
+
+```bash
+echo "your-new-password" > ~/diceframe/data/reset_access_password.txt
+docker compose restart
+```
+
+DiceFrame applies the new password on startup and automatically deletes the file.
+
+### 4. Common Docker Compose Commands
+
+Run inside your deployment directory (e.g. `~/diceframe`):
+
+```bash
+docker compose ps          # Check container status
+docker compose logs -f     # Follow live logs
+docker compose restart     # Restart container
+docker compose down        # Stop & remove container (preserves ./data)
+docker compose pull && docker compose up -d   # Pull latest image & recreate
+```
+
+---
+
+## Advanced Configuration
+
+### Useful Environment Variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `TRPG_ACCESS_TOKEN` | Auto-generated | Fixed WebUI password; leave blank to generate into `data/access_token.txt` |
+| `TZ` | `Asia/Shanghai` | Timezone for logs and schedules (e.g. `UTC`, `Europe/Berlin`) |
+| `TRPG_PROXY_URL` | Empty | Outbound HTTP proxy, e.g. `http://host.docker.internal:7890` |
+| `TRPG_WEB_CORS_ORIGINS` | Empty | Comma-separated allowed origins for standalone WebUI |
+| `TRPG_WEB_PORT` | `9876` (Docker) / `18000` (Native) | Listening port |
+| `TRPG_NO_BROWSER` | Empty | Set `1` to disable auto-opening a browser |
+| `DICEFRAME_HTTP_PORT` | `9876` | Host port mapping in the repository's `docker-compose.yml` |
+
+### QQ / OneBot Integration (NapCat, SnowCatQQ, etc.)
+
+The Docker image runs the same built-in plugin host as desktop builds. When you enable the built-in `QQ / OneBot` plugin (`qq-napcat`, compatible with NapCat, SnowCatQQ, SnowLuma, Lagrange, etc. over OneBot v11/v12), the bot runs as a child process inside the container:
+
+1. Start DiceFrame and enable `QQ / OneBot (NapCat · SnowCatQQ)` under **System → Plugins → Installed**.
+2. Configure connection settings in the plugin config modal (or pass `NAPCAT_HOST`, `NAPCAT_PORT`, `NAPCAT_TOKEN`, `NAPCAT_PROTOCOL`, `NAPCAT_CONNECTION_MODE`, `NAPCAT_WS_URL`):
+   - **Forward WS**: If the OneBot client runs on the host, point to `host.docker.internal` or the host's LAN IP (**not `127.0.0.1`**).
+   - **Reverse WS**: Bind the plugin listener to `0.0.0.0` and publish that port in `docker-compose.yml`.
+3. The built-in plugin auto-generates its internal Bot API token. For external bridges (e.g. MaiBot), copy the token from **System → Settings → Multiplayer & Integrations → Bot API**.
+
+### Sharing or Separating Data Between Native PC & Docker
+
+Native runs read `./data` and Docker Compose mounts `./data:/app/data`, so you can switch between them using the same saves (never run both simultaneously against the same directory). To isolate them, mount `./data-docker:/app/data` instead.
+
+---
+
+## Troubleshooting (FAQ)
+
+**1. The container is `Up`, but `http://<server-ip>:9876` won't load.**
+- Most often the cloud security group or host firewall (`ufw` / `firewalld`) is blocking TCP `9876` (or `18000` for native runs). Open the port in both your cloud console and OS firewall.
+
+**2. Remote login asks for a password I never set.**
+- Self-service password setup only runs on direct local `http://localhost` access. For remote/NAS access, read the generated password via `cat ~/diceframe/data/access_token.txt` or set `TRPG_ACCESS_TOKEN` and restart.
+
+**3. `docker compose` fails with `no configuration file provided: not found`.**
+- You are not in the directory containing `docker-compose.yml` (`cd ~/diceframe` first). If you originally created the container via a NAS UI or `docker run`, recreate it through that same tool instead of running Compose commands.
+
+**4. The container cannot connect to Ollama, a proxy, or NapCat running on the host.**
+- Inside Linux Docker, `127.0.0.1` refers to the container itself. Use `host.docker.internal` (with `extra_hosts: ["host.docker.internal:host-gateway"]`) or the host's LAN IP, and make sure the host service listens on `0.0.0.0`.
+
+**5. Behind Nginx, AI replies stall and then appear all at once.**
+- Nginx is buffering the SSE stream. Add `proxy_buffering off;` and `proxy_cache off;` to your `location /` block and reload Nginx.
+
+**6. Pulling `ghcr.io/diceframe/diceframe:latest` times out.**
+- Switch the image to Docker Hub (`falconku/diceframe:latest`) or configure a Docker registry mirror.
