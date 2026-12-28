@@ -4,7 +4,7 @@
 
 This step-by-step guide walks you through deploying DiceFrame on a **Linux VPS, NAS (Synology / fnOS / QNAP / UGREEN / Unraid / 1Panel), or Linux desktop/server**, including first-time login, HTTPS reverse proxy, updates, and troubleshooting.
 
-> **Just want to play on your own Windows or macOS computer?** Download the desktop or portable build from [GitHub Releases](https://github.com/diceframe/diceframe/releases) — you do not need Docker.
+> **Just want to play on your own Windows computer?** Download the desktop or portable build from [GitHub Releases](https://github.com/diceframe/diceframe/releases) — you do not need Docker.
 
 ---
 
