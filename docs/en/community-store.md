@@ -24,7 +24,7 @@ Only static, read-only content packs are supported. Process entry points, execut
 
 ## Test a subscription
 
-1. As the instance administrator, open **Content → Content Packs → Community stores**. Paste the URL and select **Preview store**.
+1. As the instance administrator, open **Content → Content Pack Market → Community stores**. Paste the URL and select **Preview store**.
 2. Verify the URL, store name and item count before adding it. Names are supplied by operators. Use the URL to identify the source.
 3. Choose the store, search for a pack, check its ID and version, and install it. New installations start disabled. Open the pack under **Installed Packs** to enable it.
 4. By default, the bookmark button saves a favorite in this browser. Select **Bookmarks only** in the same store to see it. Switching browsers, clearing site data or removing and adding a subscription again can make those bookmarks unavailable.
@@ -56,7 +56,7 @@ python -m scripts.serve_content_store --directory ./store-site --database ./priv
 - Select the heart to like or unlike. Pick a star to rate, another to change, or the selected star again to withdraw. Operators still supply download counts from hosting logs. Clients do not report installations.
 - Enable **Sync bookmarks** under **Interaction settings** on each instance. Local bookmarks stay private. Refresh for changes made elsewhere. After a conflict, check the refreshed list before retrying. Disabling sync restores the local view and keeps the store’s copy.
 - Before changing devices, generate a pairing code on the connected instance. Subscribe to the same store on the new instance and enter the code before creating an identity. Each code works once for ten minutes. Keep it private. Paired devices can delete the entire identity.
-- **Disconnect this device** revokes this instance’s session. Disconnecting the last device may leave the identity inaccessible. **Delete store identity** erases interactions and disconnects all paired devices. Removing a subscription only forgets the local link. Delete the identity first to erase remote data, or contact the operator if the service is unavailable.
+- **Disconnect this device** revokes this instance’s session. Disconnecting the last device may leave the identity inaccessible. **Delete store identity** erases interactions and disconnects all paired devices. Removing a subscription only forgets the local link. Delete the identity first to erase remote data, or contact the operator if the service is unavailable. If the service has moved or is offline, **Forget locally** in interaction settings keeps your subscription and update access. The store keeps its records and authorization until revoked.
 
 Developers can consult the [interaction protocol](https://github.com/diceframe/diceframe/blob/main/docs/plugins/STORE_INTERACTIONS_V1.md).
 
