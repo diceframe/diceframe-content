@@ -1,3 +1,11 @@
+# 📱 DiceFrame 安卓版已发布
+
+可以直接在手机上开团，也可以连接电脑或自建服务器，继续已有的对局。
+
+**[下载安卓版正式版 APK](https://github.com/diceframe/diceframe-android/releases/latest)** · 适用于 Android 8.0 及以上的 64 位 ARM 设备（`arm64-v8a`）。
+
+---
+
 # 🏅 荣誉殿堂 · 纪念勋章活动
 
 DiceFrame 社区会不定期开放各类纪念勋章活动（主题活动、版本纪念、社区共创等）。获得的勋章可收录至你的纪念陈列柜，并在游玩页佩戴展示。

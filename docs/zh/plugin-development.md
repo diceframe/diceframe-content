@@ -2,7 +2,7 @@
 
 中文 | [English](../en/plugin-development.md)
 
-本指南定义 DiceFrame 插件的通用包结构、manifest 标准、配置规则和各类插件的扩展边界。当前真正可用的是聊天桥接、Bot Bridge 命令/Hook/渲染扩展、内容包（包括只读地图定义、地点、图标和底图）、可选音色预设、v2 主题变量与 v3 全样式主题、结构化工具。导入导出和通用 Provider 插件目前只有类型占位；TTS 已由核心提供浏览器、Edge TTS、OpenAI 兼容、GPT-SoVITS 和本地离线 Kokoro 适配器。
+本指南介绍 DiceFrame 插件的包结构、清单、配置、权限和扩展方式。各类插件的支持范围见下表。
 
 **重要：只有“当前支持状态”标为“已支持”或“部分支持”的能力，照本文开发后才会真实生效。标为“预留”的类型在开发目录中只能被识别和展示，不会接入对应业务流程，市场也不允许安装。插件 README 必须如实说明当前作用。**
 
@@ -28,10 +28,13 @@ DiceFrame 插件不只面向机器人接入。长期目标是让社区可以通�
 | 主题 | `theme` | 已支持 v2 语义 token 主题，以及需要 `theme.style` 权限的 v3 全样式主题 |
 | 音色预设 | `voice-pack` | 可选：OpenAI 兼容 voice ID，以及 GPT-SoVITS 参考 WAV/提示文本 |
 | 导入导出 | `import-export` | 预留：尚无统一导入导出任务 API，商店不允许安装 |
-| Provider | `provider` | 预留：尚无 Provider 注册运行时，商店不允许安装 |
+| Provider | `provider` | 已支持通过独立进程提供宿主可调用的能力，例如图像生成 |
+| 外部规则运行时 | `ruleset-runtime` | 实验性支持，通过 RuntimeProbe 进程参与建卡与规则结算 |
 | 工具 | `tool` | 已支持进程握手、工具注册、结构化调用、超时和设置页手动测试 |
 
-`content-pack`、`theme` 和 `voice-pack` 是声明型插件，可以没有后台进程。`channel-adapter`、`bot-extension` 和 `tool` 需要 `entrypoint`，由宿主作为独立进程托管。
+`content-pack`、`theme` 和 `voice-pack` 可以不启动后台进程。`channel-adapter`、`bot-extension`、`provider`、`ruleset-runtime` 和 `tool` 需要 `entrypoint`。
+
+内容路径写在 `contributes`，显式贡献写在 `declared_contributions`。主仓 `main` 支持自定义数据（`content`）、声明式视图（`views`）、沙箱机制（`mechanics`）与定义补丁（`definition_patch`）。只有沙箱机制需要 `mechanics.execute`。开发时查阅[主仓扩展指南](https://github.com/diceframe/diceframe/blob/main/docs/plugins/EXTENDING_CN.md)，投稿前再核对[索引与正式版支持范围](plugin-registry.md#自动检查)。
 
 ## 3. 插件边界
 
@@ -55,7 +58,7 @@ DiceFrame 插件不只面向机器人接入。长期目标是让社区可以通�
   README_CN.md
 ```
 
-安装后的统一结构是 `data/plugin-packages/<plugin-id>/`（用户安装）；本地开发可直接放仓库 `plugins/<plugin-id>/`。开源插件把上述文件直接放在独立 GitHub 仓库根目录，通过正式 GitHub Release 分发；作者不需要上传 ZIP，也不需要计算 SHA-256。
+安装后的统一结构是 `data/plugin-packages/<plugin-id>/`（用户安装）；本地开发可直接放仓库 `plugins/<plugin-id>/`。开源插件把上述文件直接放在独立 GitHub 仓库根目录，通过正式 GitHub Release 分发；作者不需要上传 ZIP，也不需要计算归档的 SHA-256。
 
 私下、网盘或离线分享使用 `.dfplugin` 文件。它是受限 ZIP 容器，内部只允许以下两种结构：
 
@@ -162,6 +165,7 @@ ruleset-runtime
 | `network.client` | 插件进程访问外部网络 |
 | `diceframe.http` | 调用 DiceFrame HTTP API |
 | `ruleset.execute` | 以外部规则运行时进程参与建卡与权威结算（`ruleset-runtime` 插件） |
+| `mechanics.execute` | 在服务端 WASM 沙箱运行内容包机制，启用需单独确认 |
 | `plugin.config` | 读取插件普通配置 |
 | `plugin.secrets` | 读取插件敏感配置 |
 | `plugin.data` | 读写插件专属数据目录 |
@@ -702,11 +706,10 @@ OpenAI 兼容服务的音色预设不需要参考音频，改为声明 `"engine"
 
 ## 7.6 仍未达成的插件能力
 
-- 内容包资源已经支持导入用户角色卡库/世界书，但还没有直接进入运行中游戏流程的自动消费机制。
+- 导入用户角色卡库或世界书的资源不会自动写入存档。对局可通过已启用内容包的规则目录和视图读取适用记录。
 - v3 主题可以注入审核过的样式表、声明式文案与区域布局，但仍不能注入 Vue 组件、脚本或未声明的任意资源。
 - 内容包地图还没有编辑器、图层管理和实时协同；游玩页地图保持只读。
 - `import-export` 还没有统一导入导出任务 API。
-- `provider` 还没有统一 Provider 注册和选择 UI。
 - `tool` 已支持短任务调用，但还没有长任务进度、取消和结果文件下载接口，也尚未自动接入 AI 工具选择。
 - `ruleset-runtime` 已提供外部规则运行时全链路接缝，但角色卡回写与只读冒险图投影仍在跟进；规则包也还不能携带自己的界面组件（声明式面板除外）。
 
@@ -722,7 +725,7 @@ OpenAI 兼容服务的音色预设不需要参考音频，改为声明 `"engine"
 
 ### 7.8 Provider 插件
 
-适用于 LLM、Embedding、TTS、图片生成等外部服务。当前仅保留类型定义，统一 Provider 注册接口后续实现，商店不允许安装此类型。
+使用 `src.plugin_sdk.ProviderRuntime` 和 `runtime.capability(kind=..., version=...)` 注册能力。宿主按能力调用插件进程，例如生成图片。可用能力取决于宿主接入点，注册插件不会自动配置其他 AI 角色。
 
 要求：
 
@@ -815,7 +818,7 @@ runtime.run()
 
 官方社区索引仓库为 `https://github.com/diceframe/diceframe-plugins`。作者通过 Issue 模板提交插件 ID 和公开仓库地址；机器人读取最新正式 GitHub Release，自动检查后在投稿 Issue 中给出收录结果。
 
-DiceFrame 安装时重新解析最新 Release，并下载它所指向的完整 Git commit 源码快照，而不是会变化的 `main` 分支。声明型插件在权限不扩大时，打开市场时自动检查并提示，由用户确认后更新；带入口的进程型插件只提示更新；权限或运行方式变化会暂停更新并要求重新审核。
+商店条目绑定了批准版本时，DiceFrame 下载该提交的源码归档并核验摘要。新增贡献类型或更换 WASM 文件会触发复审。沙箱机制包安装后默认停用，用户单独确认后才能启用。
 
 `trust_level` 只表示来源：`official` 是 DiceFrame 官方维护，`community` 是社区投稿。任何等级都不等于安全担保，进程型插件仍能以当前用户权限运行代码。完整流程见 [插件索引与审核规则](plugin-registry.md)。
 
@@ -850,7 +853,7 @@ DiceFrame 不对社区内容逐一预审；维护者发现或收到举报查实�
 
 - 安装：宿主解压到临时目录，校验后移动到 `data/plugin-packages/<id>/`。
 - 覆盖安装：必须显式覆盖；宿主会先停止旧插件，再替换目录。
-- 更新：商店解析作者仓库最新正式 Release；检测到新版本后提示用户，声明型与进程型插件都必须由用户确认后更新。
+- 更新：商店检测到可用更新后提示用户，确认后才安装。
 - 卸载：先停止插件，再删除 `data/plugin-packages/<id>/`。默认保留 `data/plugins/<id>/`。
 - 重装同 ID 插件会自动复用保留的配置数据。
 

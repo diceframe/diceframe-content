@@ -1,3 +1,11 @@
+# 📱 DiceFrame is now available on Android
+
+Host a game on your phone or connect to your computer or self-hosted server to continue an existing game.
+
+**[Download the stable Android APK](https://github.com/diceframe/diceframe-android/releases/latest)** · Requires Android 8.0 or later on a 64-bit ARM device (`arm64-v8a`).
+
+---
+
 # 🏅 Hall of Honors · Commemorative Badge Events
 
 DiceFrame regularly hosts commemorative badge campaigns (community events, milestone celebrations, contributor honors, and more). Collect badges in your showcase cabinet and pin your favorite during play.

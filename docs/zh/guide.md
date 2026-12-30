@@ -83,6 +83,7 @@ ollama pull nomic-embed-text
 | D&D 5e 轻量 | 快速 d20 自由团和轻量战斗 |
 | 5E 2024 SRD 高级规则 | 需要角色中心、权威战斗、法术位和职业资源的 D&D 2024 团 |
 | CoC 7e 轻量 | d100 调查恐怖，支持孤注一掷和技能成长 |
+| CoC 7e 调查恐怖进阶规则（预览版起） | 独立追踪每日理智损失、疯狂状态与调查员成长，已有轻量存档保持原规则 |
 | 自由 d20 / 自定义规则 | 由内容包或自定义规则声明检定与战斗扩展 |
 | Gal 叙事 | 对话/视觉小说式玩法 |
 
@@ -472,7 +473,7 @@ Bot 会尽量私聊发送；如果私聊失败，会提示检查临时会话或�
 
 ## 移动端与独立前端
 
-浏览器和手机访问同一个地址；手机布局会把队伍、角色和 GM 操作收进抽屉。DiceFrame 也提供 Android 客户端，安装包在 [diceframe-mobile Releases](https://github.com/diceframe/diceframe-mobile/releases) 下载。
+用手机浏览器访问同一服务器地址即可加入对局，队伍、角色和 GM 操作会收进抽屉。也可以[下载安卓正式版 APK](https://github.com/diceframe/diceframe-android/releases/latest)，在手机上独立开团或连接远程主机。安装需要 Android 8.0 及以上和 64 位 ARM 设备（`arm64-v8a`）。
 
 如果把前端单独部署到 Cloudflare Pages 等静态托管，后端地址、跨域白名单和 HTTPS 配置见[独立部署 WebUI](standalone-webui.md)。
 

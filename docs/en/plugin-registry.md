@@ -6,7 +6,7 @@ DiceFrame uses author-maintained source repositories with a separate public inde
 
 ## First submission
 
-Authors do not fork the registry, upload a ZIP, or calculate SHA-256.
+Authors do not need to fork the registry, upload a ZIP or hash the release archive. Sandboxed mechanics still require the `sha256` of the `.wasm` entry file.
 
 1. Use a dedicated public GitHub repository with the plugin at its root.
 2. Include `plugin.json`, the configuration schema, README, and LICENSE.
@@ -30,6 +30,8 @@ Automation checks at least the following:
 - The ID and repository are not already registered.
 - Effective permissions are inferred from the actual entrypoint and configuration instead of trusting an empty declaration.
 
+For content packs, a pinned core validator checks the archive for the same commit in an isolated directory. [Check registry compatibility](https://github.com/diceframe/diceframe-plugins/blob/main/CONTRIBUTING_EN.md#check-compatibility-before-submitting) and test on the target stable release before submitting.
+
 Automation never executes the plugin entrypoint and cannot prove that executable code is harmless.
 
 ## Content review
@@ -46,12 +48,13 @@ The star count shown in the store is taken from the plugin's GitHub repository s
 
 | Level | Meaning | Updates |
 |---|---|---|
-| `declarative` | Content pack (optionally including maps), optional voice preset, or theme plugin without a process entrypoint | Checked and prompted when the user opens the Market; installing or updating requires user confirmation, while permissions and runtime remain unchanged |
+| `declarative` | Static packs (including `content` and `views`), voice presets or themes without a process | Checked when the store opens if permissions and risk are unchanged. Users confirm installation. Full-style themes use notifications only |
+| `sandbox` | Packs with WASM `mechanics` contributions require `mechanics.execute` | Notify only. Installed disabled, with separate confirmation to enable |
 | `unrestricted-process` | Launches Python, Node, an executable, or another process | Notification only; installation requires user confirmation |
 | `bundled` | Maintained by the DiceFrame organization and shipped with the application | Updated with DiceFrame |
-| `approval-required` | A release expanded permissions or changed runtime behavior | Installation and updates pause for another review |
+| `approval-required` | Added permissions or contribution kinds, a changed WASM fingerprint or risk level, or a stricter update policy | Updates pause for review. The previous approval stays on record |
 
-`declarative` and `unrestricted-process` are determined by the plugin type descriptor (`process_mode` in `src/plugin_host/support.py`): declarative types without a process entrypoint are `declarative`, process types are `unrestricted-process`; `bundled` and `approval-required` are overlaid by release policy. New plugin types are classified automatically by their descriptor, so review rules do not need per-type edits.
+Review covers the plugin type and its declared contributions. A static view needs no execution permission. Adding `mechanics` to that pack requires sandbox review. Replacing the `.wasm` file changes its digest and triggers another review even if permissions are unchanged.
 
 `theme.style` is the high-trust permission for v3 full-style themes and is shown separately in the permission list. Even when permissions do not change, v3 themes use a notify-only update policy and never replace the active theme automatically.
 
@@ -65,9 +68,9 @@ Ordinary releases do not require another registry submission. Authors only:
 2. Commit, tag, and push the code.
 3. Publish a stable GitHub Release.
 
-DiceFrame resolves the latest Release while installing or checking for updates, then downloads the source snapshot at that Release's fixed commit. The registry's daily workflow is only a display cache; client updates continue to work if GitHub suspends scheduled workflows in a long-idle repository.
+For entries with a pinned approval, the client downloads the source archive at `approved_commit` and checks `approved_artifact_sha256`. Registry sync checks new releases for changes. The client keeps using the approved artifact until the index authorizes an update and the user confirms installation.
 
-Another review is required for repository or ID changes, ownership transfer, permission expansion, a change from declarative to process execution, or a new sensitive-data, network, or file-access model.
+Another review is required for repository or ID changes, ownership transfer, permission expansion, a change from declarative to process execution, or a new sensitive-data, network, or file-access model. New contribution kinds and changes to the WASM entry, digest, hooks or capabilities also trigger review.
 
 ## Installation formats
 
