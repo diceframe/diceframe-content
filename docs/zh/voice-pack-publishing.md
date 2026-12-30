@@ -2,7 +2,7 @@
 
 中文 | [English](../en/voice-pack-publishing.md)
 
-DiceFrame 的 `voice-pack` 是“音色预设”，不是 TTS 引擎安装包。它适合分发 OpenAI 兼容服务的 `voice_id`，或少量、已获授权的 GPT-SoVITS 参考音频。Kokoro、GPT-SoVITS、CUDA、Python 环境和基础模型应由上游项目安装，不应重复塞进插件。
+DiceFrame 的 `voice-pack` 是“音色预设”，不是 TTS 引擎安装包。内置离线 Kokoro 已经自带 103 个说话人，日常使用无需额外安装音色预设包；`voice-pack` 主要用于分发自定义 OpenAI 兼容 TTS 服务的 `voice_id`，或少量、已获授权的 GPT-SoVITS 参考音频。Kokoro、GPT-SoVITS、CUDA、Python 环境和基础模型应由上游项目或主程序管理，不应重复塞进插件。
 
 ## 先判断能不能发布
 
@@ -101,6 +101,6 @@ python scripts\package_plugin.py C:\path\to\my-voice-presets --overwrite
 
 保持插件 ID、仓库和权限不变时，只需更新三段式版本号，创建新 tag 和正式 Release。市场会从最新 Release 解析固定提交，并在用户确认后更新。增加权限、更换仓库、转移所有权或改成带进程的插件时，必须重新投稿审核。
 
-## Kokoro 示例
+## 打包参考示例
 
-仓库内的 `plugins/examples/kokoro-zh-voice-presets` 仅分发四个 Kokoro Voice ID 和说明文字，不包含音频、模型或服务代码。Kokoro-82M 与 Kokoro-FastAPI 均采用 Apache-2.0 许可；实际使用仍需用户单独启动兼容服务。它适合用来学习、打包和做本地安装测试，不代表 DiceFrame 对上游音质、身份或长期兼容性作保证。
+主仓库的 `plugins/examples/kokoro-zh-voice-presets` 是一个极简目录示例（仅含 4 个外部兼容服务的 Voice ID 和说明文字，不含音频、模型或服务代码），仅用于演示 `voice-pack` 的清单结构、打包与本地安装测试。普通玩家使用 DiceFrame 内置离线 Kokoro 时无需安装该示例。

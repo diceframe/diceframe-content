@@ -1,34 +1,26 @@
 # DiceFrame Content
 
-DiceFrame 的公开内容仓库，包含公告、使用文档、用户协议和隐私政策。
+DiceFrame 的公开内容仓库，包含公告、用户协议、隐私政策以及面向用户与创作者的公开文档。
 
 ## 仓库内容
 
-- `content/`：公告、用户协议和隐私政策。
-- `docs/`：面向玩家的中英文用户手册、部署文档（包括独立 WebUI）与插件生态技术文档（插件开发、插件索引与审核、Bot Bridge、音色发布、场景图），可直接在 GitHub 中阅读。与具体代码版本强绑定的架构、应用更新、规则引擎和实验功能契约保留在主仓库 [`diceframe/diceframe`](https://github.com/diceframe/diceframe/tree/main/docs)，这里提供入口和面向用户的摘要。官网仓库只负责展示和导航这些公开文档，不维护重复正文。
+- `content/`：公告、用户协议和隐私政策（由 `content/manifest.json` 校验哈希并作为发布源；主仓 `legal/` 仅保存离线快照）。
+- `docs/`：中英文 1:1 齐平的用户手册、部署文档、语音文档与插件生态指南（由 `docs/manifest.json` 统一登记，官网与 DF Agent 直接读取）。与具体代码版本强绑定的功能契约、工程规范与架构说明保留在主仓库 [`diceframe/diceframe`](https://github.com/diceframe/diceframe/tree/main/docs)；官网 [`diceframe/diceframe-site`](https://github.com/diceframe/diceframe-site) 只负责展示和导航。
 
-`content/manifest.json` 指向当前公开版本，是公告和法律文本的发布来源；历史法律版本继续保留。主程序仓库中的 `legal/` 仅保存随发行版打包的离线快照，应与这里对应版本的原文保持一致。
+## 访问入口
 
-DiceFrame 客户端会读取这里发布的最新公开文本；历史版本继续保留，便于查阅和对照。
+- 官网文档站：<https://diceframe.com/docs/guide>（[English](https://diceframe.com/en/docs/guide)）
+- 文档目录：[docs/README.md](docs/README.md)
+- 公告原文：`https://raw.githubusercontent.com/diceframe/diceframe-content/main/content/announcements/zh.md`
+- 用户协议：`https://raw.githubusercontent.com/diceframe/diceframe-content/main/content/legal/terms/1.1/zh.md`
+- 隐私政策：`https://raw.githubusercontent.com/diceframe/diceframe-content/main/content/legal/privacy/1.2/zh.md`
 
-## Content V2
+## 本地校验
 
-插件内容包使用 `content_schema_version: 2`，并可声明 `locale_schema_version: 1` 与
-`default_locale`。资源身份是 `plugin:<plugin_id>:<kind>:<local_id>`（即
-`ResourceRef`）；不同插件可以复用同一个本地 ID，locale overlay 只提供展示和语言字段，不能
-改变骰制、数值、能力或权限。V1 包仍保持读取兼容，但不会被文档或运行时自动改写成 V2。
+提交文档或内容修改前运行：
 
-从可运行示例开始：[starter-content-v2](https://github.com/diceframe/diceframe/tree/main/plugins/examples/starter-content-v2)。
-
-## 使用方式
-
-可以通过以下地址直接阅读：
-
-```text
-公告原文：https://raw.githubusercontent.com/diceframe/diceframe-content/main/content/announcements/zh.md
-条款原文：https://raw.githubusercontent.com/diceframe/diceframe-content/main/content/legal/terms/1.1/zh.md
-隐私政策：https://raw.githubusercontent.com/diceframe/diceframe-content/main/content/legal/privacy/1.2/zh.md
-文档目录：https://github.com/diceframe/diceframe-content/tree/main/docs
+```bash
+python scripts/verify_content.py
 ```
 
-官网可直接链接到文档目录、用户协议和隐私政策。
+脚本会校验公告与法律文件的 SHA-256、检查 `docs/manifest.json` 与 `docs/{zh,en}/*.md` 是否 1:1 齐平，并拦截断裂的相对链接、旧版 `?doc=` 链接以及对内部文档的非法引用。

@@ -1,4 +1,8 @@
-# Content Pack V2 Format
+# Content Pack V2 Format, Localization, and Migration
+
+[中文](../zh/content-pack-format-v2.md) | English
+
+## Manifest and Resource Identity
 
 The manifest uses independent version fields:
 
@@ -19,6 +23,18 @@ Core resources live under `content/<kind>/`; locale overlays live under
 rejects mechanics, capability, and permission fields. V1 manifests remain installable, but new packs
 should use the V2 schema.
 
+## Localization Rules
+
+Content V2 separates resource identity from display language. Every resource has a stable canonical
+`id`; language data lives in a `locales/<locale>/` overlay. An overlay may change names, descriptions,
+labels, prompts, and other display fields, but never dice systems, numeric values, capabilities,
+permissions, default rules, or other deterministic mechanics.
+
+- Lookup order: `exact` → `base` (such as `en-US` falling back to `en`) → package `default_locale` → its `base` → core display fields.
+- Do not use `name_en`, `name_ja`, or a translated name as a resource identity.
+- `damage_dice`, `ac_base`, and other mechanics belong only in core; putting them in locale is rejected.
+- Rules and worlds use plain IDs and reject duplicate IDs across plugins. Ordinary items, classes, spells, NPCs, and character templates coexist through namespaced `ResourceRef` values.
+
 ## Copyable Item Example
 
 ```text
@@ -29,11 +45,6 @@ my-pack/locales/en/items/moon_blade.json
 Core: `{"id":"moon_blade","type":"weapon","damage_dice":"1d8"}`
 
 Locale: `{"locale_schema_version":1,"locale":"en","target":{"kind":"item","id":"moon_blade"},"fields":{"name":"Moon Blade","description":"A blade that catches moonlight."}}`
-
-Locale lookup is exact → base → package `default_locale` → its base → core display fields.
-`damage_dice`, `ac_base`, and other mechanics belong only in core; putting them in locale is rejected.
-Rules and worlds use plain IDs and reject duplicate IDs across plugins. Ordinary items, classes, spells,
-NPCs, and character templates coexist through namespaced `ResourceRef` values.
 
 ## World Locale Example
 
@@ -47,3 +58,17 @@ its mechanics:
 
 `npc_guide` must already exist in the core world. World locale overlays may also provide
 `world_name`, `description`, `world_setting`, and `starter_scene`; `suggested_difficulty` remains core.
+
+## Migrating from V1 to V2
+
+1. Assign stable canonical `local_id` values to rules, worlds, classes, items, and other resources.
+2. Move `name_en`, `name_ja`, and full localized copies into `locales/<locale>/` overlays.
+3. Preserve legacy and unknown user fields. Runtime V1 adapters continue to read them; only an explicit author/tool conversion writes V2 identity, and the original pack is not rewritten automatically.
+4. Run the main-repository validator and locale mechanics snapshots before publishing the pack.
+
+Migration does not delete saves or rewrite old databases, and translated names never become identities.
+Legacy V1 packs remain readable through compatibility adapters. Installing, loading, starting, or saving
+a game does not rewrite the original pack. Creating a V2 representation is an explicit author/tool
+migration operation.
+
+See the runnable reference in the main repository: [starter-content-v2](https://github.com/diceframe/diceframe/tree/main/plugins/examples/starter-content-v2).

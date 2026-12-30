@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "id": "guide",
+      "file": "guide.md",
+      "group": "use",
+      "assistant_index": true
+    },
+    {
+      "id": "voice",
+      "file": "voice.md",
+      "group": "use",
+      "assistant_index": true
+    },
+    {
+      "id": "docker",
+      "file": "deploy.md",
+      "group": "deploy",
+      "assistant_index": true
+    },
+    {
+      "id": "standalone",
+      "file": "standalone-webui.md",
+      "group": "deploy",
+      "assistant_index": true
+    },
+    {
+      "id": "plugin-dev",
+      "file": "plugin-development.md",
+      "group": "extend",
+      "assistant_index": true
+    },
+    {
+      "id": "content-pack-v2",
+      "file": "content-pack-format-v2.md",
+      "group": "extend",
+      "assistant_index": true
+    },
+    {
+      "id": "plugin-registry",
+      "file": "plugin-registry.md",
+      "group": "extend",
+      "assistant_index": true
+    },
+    {
+      "id": "community-store",
+      "file": "community-store.md",
+      "group": "extend",
+      "assistant_index": true
+    },
+    {
+      "id": "bot-bridge",
+      "file": "bot-bridge-core.md",
+      "group": "extend",
+      "assistant_index": true
+    },
+    {
+      "id": "voice-pack-publishing",
+      "file": "voice-pack-publishing.md",
+      "group": "extend",
+      "assistant_index": true
+    }
+  ]
+}

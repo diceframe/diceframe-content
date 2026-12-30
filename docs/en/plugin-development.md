@@ -487,7 +487,7 @@ A GPT-SoVITS voice descriptor uses contract version 1 and declares `id`, `name`,
 
 Every audio path must also match `contributes.voice_assets`. The required license and consent declaration confirms that the author may distribute the descriptor, preview, and reference recording. Base models and trained weights do not belong in a voice preset; the normal 20 MB plugin package limit remains in force. Personal GPT-SoVITS profiles accept either a WAV uploaded to DiceFrame for same-host/shared-filesystem setups or a path visible to the TTS server for containers and remote hosts. An OpenAI-compatible service such as a multi-engine frontend can instead keep native models and voices entirely upstream.
 
-For the complete workflow from open-source voice selection and licensing records through local packaging and store submission, see [Publishing voice presets](voice-pack-publishing.md). `plugins/examples/kokoro-zh-voice-presets` is a lightweight example that ships no weights or audio.
+For the complete workflow from open-source voice selection and licensing records through local packaging and store submission, see [Publishing voice presets](voice-pack-publishing.md) (built-in offline Kokoro already includes 103 speakers and needs no extra voice preset pack).
 
 ## 7.6 Capabilities Not Yet Implemented
 
@@ -672,10 +672,8 @@ DiceFrame does not pre-screen every community item; maintainers delist violating
 | Update needs approval | Runtime or effective permissions expanded | Review the change and confirm manually |
 | Declarative content is missing | Plugin disabled or glob matched nothing | Enable it and check path case |
 | Process fails to start | Invalid entrypoint or missing dependency | Run the entrypoint locally and inspect logs |
-# Content V2 references
+## Content V2 references
 
-For stable resource identity, locale overlays, and V1 migration, read:
+For stable resource identity, locale overlays, and V1 migration, see:
 
-- [Content V2 Localization](content-localization-v2.md)
-- [Content Pack V2 Format](content-pack-format-v2.md)
-- [V1 to V2 Migration](content-pack-migration-v1-v2.md)
+- [Content Pack V2 Format, Localization, and Migration](content-pack-format-v2.md)
