@@ -277,6 +277,8 @@ The Bot follows the current game's language for help, status, recap, map, checks
 
 ## Plugins and Market
 
+If your Content Pack Market offers **Community stores**, you can subscribe to catalogs shared by their operators. To publish static packs yourself, see [How to open a community store](community-store.md).
+
 V3 separates data-only content packs (**Content → Content Packs**) from runtime extensions (**System → Plugins**, with tabs for Installed, Market, Content Pack Browser, Themes & Skins, Plugin Tools, and UI Extensions). Open **System → Plugins → Market** to browse community plugins. The Market is an index: authors retain their source repositories while DiceFrame pins the latest stable Release to an exact commit during installation.
 
 - Both Content Packs and the Plugin Market support search, categories, download/rating stats, and atomic multi-package group installation—a mid-flight failure or power loss rolls the whole group back, and every install leaves an auditable receipt used for crash recovery.
