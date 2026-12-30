@@ -9,6 +9,7 @@
 | [部署说明](zh/deploy.md) | [Deployment](en/deploy.md) |
 | [独立部署 WebUI](zh/standalone-webui.md) | [Standalone WebUI deployment](en/standalone-webui.md) |
 | [插件开发指南](zh/plugin-development.md) | [Plugin development](en/plugin-development.md) |
+| [如何开设第三方商店](zh/community-store.md) | [Open a community store](en/community-store.md) |
 | [插件索引与审核](zh/plugin-registry.md) | [Plugin registry](en/plugin-registry.md) |
 | [Bot Bridge 核心](zh/bot-bridge-core.md) | [Bot Bridge core](en/bot-bridge-core.md) |
 | [发布音色预设](zh/voice-pack-publishing.md) | [Publishing voice presets](en/voice-pack-publishing.md) |

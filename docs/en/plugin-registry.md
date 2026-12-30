@@ -4,6 +4,8 @@
 
 DiceFrame uses author-maintained source repositories with a separate public index. Authors retain their source, issues, versions, and Releases. [`diceframe/diceframe-plugins`](https://github.com/diceframe/diceframe-plugins) stores only repository locations, review baselines, and cached store metadata.
 
+This workflow is for the default store. To distribute static packs from your own site, see [How to open a community store](community-store.md).
+
 ## First submission
 
 Authors do not need to fork the registry, upload a ZIP or hash the release archive. Sandboxed mechanics still require the `sha256` of the `.wasm` entry file.
