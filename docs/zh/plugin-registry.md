@@ -6,7 +6,7 @@ DiceFrame 采用“作者维护源码仓库、官方只维护公开索引”的�
 
 ## 第一次投稿
 
-作者不需要 Fork 索引仓库、上传 ZIP 或计算 SHA-256。
+作者无需 Fork 索引仓库、上传 ZIP 或计算整个归档的 SHA-256。沙箱机制贡献仍须提供 `.wasm` 入口文件的 `sha256`。
 
 1. 插件使用独立、公开的 GitHub 仓库，仓库根目录就是插件目录。
 2. 根目录包含 `plugin.json`、配置 Schema、README 和 LICENSE。
@@ -30,6 +30,8 @@ DiceFrame 采用“作者维护源码仓库、官方只维护公开索引”的�
 - 插件 ID 和仓库没有重复收录。
 - 根据实际入口和配置计算有效权限，而不是只相信作者写下的空权限数组。
 
+内容包还会在隔离目录中由固定版本的主仓校验器检查同一提交的归档。投稿前请核对[索引支持的贡献与版本](https://github.com/diceframe/diceframe-plugins/blob/main/CONTRIBUTING.md#投稿前核对版本)，并在目标正式版上试装。
+
 自动检查不会执行插件入口，也不能证明代码没有恶意行为。
 
 ## 内容审核
@@ -46,12 +48,13 @@ DiceFrame 采用“作者维护源码仓库、官方只维护公开索引”的�
 
 | 等级 | 含义 | 更新方式 |
 |---|---|---|
-| `declarative` | 无进程入口的内容包（可含地图）、可选音色预设或主题插件 | 权限和运行方式不变时，打开商店时自动检查并提示，由用户确认后安装或更新 |
+| `declarative` | 无进程的静态内容包（可含 `content` 和 `views`）、音色预设或主题 | 权限和风险不变时，打开商店检查更新，用户确认后安装。全样式主题仅提示更新 |
+| `sandbox` | 含 WASM `mechanics` 贡献的内容包，须声明 `mechanics.execute` | 仅提示更新。安装后默认停用，启用需单独确认 |
 | `unrestricted-process` | 启动 Python、Node、EXE 或其他进程 | 只提示更新，用户确认后安装 |
 | `bundled` | DiceFrame 组织维护并随主程序发布 | 跟随 DiceFrame 更新 |
-| `approval-required` | 新版本扩大权限或改变运行方式 | 暂停安装和更新，重新审核 |
+| `approval-required` | 新增权限、贡献类型，变更 WASM 机制指纹、风险等级或收紧更新策略 | 暂停更新，保留原批准版本，等待复审 |
 
-`declarative` 与 `unrestricted-process` 由插件类型 descriptor（`src/plugin_host/support.py` 的 `process_mode`）决定：无进程入口的声明型类型为 `declarative`，带进程的为 `unrestricted-process`；`bundled` 和 `approval-required` 是发布策略层叠加。新增类型自动按其 descriptor 归类，无需逐类型手改审核规则。
+审核会同时检查插件类型和显式贡献。例如，静态视图无需执行权限，同一内容包加入 `mechanics` 后就需要沙箱审核。更换 `.wasm` 文件会改变摘要，即使权限不变也要复审。
 
 `theme.style` 是 v3 全样式主题的高信任权限，会在权限列表中单独展示。v3 主题即使权限没有变化，也采用“仅提示更新”策略，不会自动替换用户已启用的主题。
 
@@ -65,7 +68,7 @@ DiceFrame 采用“作者维护源码仓库、官方只维护公开索引”的�
 2. 提交代码、创建 Git tag。
 3. 创建新的正式 GitHub Release。
 
-DiceFrame 安装或检查更新时直接解析最新 Release，并下载该 Release 对应的固定 commit 源码快照。索引仓库的每日同步只用于刷新商店展示缓存；即使 GitHub 停止长期闲置仓库的定时任务，客户端更新仍可工作。
+对于已绑定批准版本的条目，客户端按索引中的 `approved_commit` 下载源码归档，并核对 `approved_artifact_sha256`。作者发布新版后，索引同步会检查变更。用户仍需确认安装，客户端不会自行改装作者仓库的最新版。
 
 以下变化必须重新投稿：
 
@@ -73,6 +76,7 @@ DiceFrame 安装或检查更新时直接解析最新 Release，并下载该 Rele
 - 转移作者或所有权。
 - 增加权限。
 - 从声明型改为进程型。
+- 新增显式贡献类型，或更改 WASM 机制入口、摘要、钩子或能力。
 - 改变敏感数据、网络或文件访问方式。
 
 ## 安装格式

@@ -2,7 +2,7 @@
 
 [中文](../zh/plugin-development.md) | English
 
-This guide defines DiceFrame plugin packages, manifests, settings, permissions, and extension boundaries. The capabilities available today are channel adapters, Bot Bridge command/hook/render extensions, content packs, optional voice presets, v2 theme variables and v3 full-style themes, structured tools, and read-only map definitions, locations, icons, and backgrounds. Import/export and generic Provider plugins remain reserved; core TTS already includes browser, Edge TTS, OpenAI-compatible, GPT-SoVITS, and local offline Kokoro adapters.
+This guide covers DiceFrame plugin packages, manifests, settings, permissions and extension points. The support table below lists the available plugin types.
 
 **Only capabilities marked Supported or Partial below have an active integration. Reserved types may be recognized in a development directory, but they do not participate in their intended workflows and cannot be installed from the store. Plugin documentation must describe actual behavior without implying unavailable features.**
 
@@ -20,10 +20,13 @@ DiceFrame's plugin model covers channel adapters, content packs, themes, maps, i
 | Theme | `theme` | Supported: v2 semantic theme tokens and v3 full-style themes requiring `theme.style` |
 | Voice preset | `voice-pack` | Optional OpenAI-compatible voice IDs and GPT-SoVITS reference WAV/transcript bundles |
 | Import/export | `import-export` | Reserved: no unified task API; store installation disabled |
-| Provider | `provider` | Reserved: no Provider runtime; store installation disabled |
+| Provider | `provider` | Supported via a capability process, for example for image generation |
+| External ruleset runtime | `ruleset-runtime` | Experimental support for character creation and rules resolution via a RuntimeProbe process |
 | Tool | `tool` | Supported: process handshake, registration, structured invocation, timeout, and manual testing UI |
 
-`content-pack`, `theme`, and `voice-pack` are declarative and may omit a background process. `channel-adapter`, `bot-extension`, and `tool` require an `entrypoint`.
+`content-pack`, `theme` and `voice-pack` can run without a background process. `channel-adapter`, `bot-extension`, `provider`, `ruleset-runtime` and `tool` require an `entrypoint`.
+
+Put resource paths in `contributes` and explicit contributions in `declared_contributions`. The host on `main` supports custom data (`content`), declarative views (`views`), sandboxed mechanics (`mechanics`) and definition patches (`definition_patch`). Only sandboxed mechanics require `mechanics.execute`. See the [host extension guide](https://github.com/diceframe/diceframe/blob/main/docs/plugins/EXTENDING_EN.md) for development and [registry compatibility](plugin-registry.md#automated-validation) before publishing.
 
 ## 3. Plugin Boundaries
 
@@ -121,6 +124,7 @@ Known types are `channel-adapter`, `bot-extension`, `content-pack`, `theme`, `vo
 | `tool.execute` | Register and execute structured tool calls |
 | `bot.extend` | Extend Bot Bridge commands, processing, and presentation |
 | `ruleset.execute` | Participate in authoritative character building and rules resolution as an external ruleset runtime (`ruleset-runtime` plugin) |
+| `mechanics.execute` | Run pack mechanics in the server’s WASM sandbox after explicit enablement confirmation |
 
 ## 6.1 Security Boundaries
 
@@ -487,11 +491,10 @@ For the complete workflow from open-source voice selection and licensing records
 
 ## 7.6 Capabilities Not Yet Implemented
 
-- Content imports do not automatically enter a running game.
+- Importing resources into a library does not write them into a save. Games can read applicable records from enabled catalogs and views.
 - v3 themes can inject reviewed stylesheets and declarative copy/layout, but still cannot inject Vue components, scripts, or undeclared arbitrary resources.
 - Maps have no editor, layers, or real-time collaboration.
 - `import-export` has no unified task API.
-- `provider` has no registration or selection runtime.
 - `tool` supports short calls but not long-task progress, cancellation, result-file downloads, or automatic AI tool selection.
 - `ruleset-runtime` provides the full external ruleset runtime seams, but character-sheet writeback and the read-only adventure projection are still in progress; ruleset packages cannot ship UI components yet (declarative panels excepted).
 
@@ -501,7 +504,7 @@ Reserved for character-card, world-book, and lorebook transformations. A future 
 
 ### 7.8 Provider Plugins
 
-Reserved for LLM, embeddings, TTS, and image generation. Future Providers must keep API keys in secrets, use timeouts, handle network errors, and avoid logging prompts, responses, or tokens.
+Register capabilities with `src.plugin_sdk.ProviderRuntime` and `runtime.capability(kind=..., version=...)`. The host calls the process for supported capabilities such as image generation. Keep keys in secrets, set timeouts, handle network errors and avoid logging prompts, responses or tokens.
 
 ### 7.9 Tool Plugins
 
@@ -581,7 +584,7 @@ Still in progress as of this update: character-sheet writeback and the read-only
 
 ## 8. Store Listing
 
-The community index is [diceframe/diceframe-plugins](https://github.com/diceframe/diceframe-plugins). It stores metadata only; authors retain their source repositories and publish normal GitHub Releases. No author-provided ZIP or SHA-256 is required.
+The community index is [diceframe/diceframe-plugins](https://github.com/diceframe/diceframe-plugins). It stores metadata only; authors retain their source repositories and publish normal GitHub Releases. No author-provided ZIP or archive SHA-256 is required.
 
 ```json
 {
@@ -606,7 +609,7 @@ The community index is [diceframe/diceframe-plugins](https://github.com/dicefram
 }
 ```
 
-When installing, DiceFrame resolves the repository's latest stable GitHub Release to an exact commit, downloads GitHub's source archive for that commit, and validates the manifest again. Declarative plugins are checked and prompted when the user opens the Market; installing or updating requires user confirmation, as long as their permissions and runtime type do not expand. Process plugins notify the user and require confirmation. Any permission or runtime expansion is approval-required. `official`, `verified`, and `community` describe source/review status, not a security guarantee. See [plugin-registry.md](plugin-registry.md).
+For pinned listings DiceFrame downloads the approved commit and verifies its archive digest. New contribution kinds or a changed WASM file trigger another review. Sandboxed packs require separate confirmation to enable after installation. See the [registry and review policy](plugin-registry.md).
 
 ### 8.1 Content Guidelines
 
@@ -637,10 +640,10 @@ DiceFrame does not pre-screen every community item; maintainers delist violating
 
 ## 9. Install, Update, and Uninstall Semantics
 
-- Store install: resolve the latest stable GitHub Release to an exact commit, extract to a temporary directory, validate, then move to `data/plugin-packages/<id>/`. Local development can place source directly at `plugins/<id>/` in the repository.
+- Store install: download the approved source archive, extract to a temporary directory, validate, then move to `data/plugin-packages/<id>/`. Local development can place source directly at `plugins/<id>/` in the repository.
 - Local install: select a `.dfplugin` file created by `scripts/package_plugin.py`.
 - Overwrite: explicit only; stop the old process before replacement.
-- Update: resolve and validate the latest stable Release again. The store checks for updates when opened and prompts the user; installing or updating always requires user confirmation. Process or permission-expanding updates require explicit confirmation.
+- Updates are offered in the store and installed only after user confirmation.
 - Uninstall: stop and remove `data/plugin-packages/<id>/` (user-installed source) while preserving `data/plugins/<id>/` runtime data by default.
 - Reinstalling the same ID reuses preserved data.
 

@@ -79,6 +79,7 @@ Once in the game, submit an action such as â€œI inspect the runes on the wall.â€
 | D&D 5e Lite | Fast d20 free play with lightweight combat |
 | 5E 2024 SRD advanced | D&D 2024 games that need the character center, authoritative combat, spell slots and class resources |
 | CoC 7e Lite | d100 investigation horror with Push and skill growth |
+| CoC 7e Advanced Investigation (from the 5.1 preview) | Tracks daily sanity loss, bouts of madness and investigator development. Existing Lite saves keep their rules |
 | Free d20 / custom rules | Check and combat extensions declared by a content pack or custom ruleset |
 | Gal narrative | Dialogue / visual-novel style play |
 
@@ -403,7 +404,7 @@ The Bot attempts a direct message. If that fails, it asks the player to check te
 
 ## Mobile and Standalone Frontend
 
-Browsers and phones use the same address; the phone layout moves party, character and GM controls into drawers. DiceFrame also offers an Android client, with installers on [diceframe-mobile Releases](https://github.com/diceframe/diceframe-mobile/releases).
+Open the same server address in a mobile browser to join a game. Party, character and GM controls move into drawers. You can also [download the stable Android APK](https://github.com/diceframe/diceframe-android/releases/latest) to host a game on your phone or connect to a remote server. The app requires Android 8.0 or later on a 64-bit ARM device (`arm64-v8a`).
 
 If the frontend is deployed separately to Cloudflare Pages or another static host, see [Standalone WebUI](standalone-webui.md) for the backend address, CORS allowlist and HTTPS setup.
 
