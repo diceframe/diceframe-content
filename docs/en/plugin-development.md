@@ -248,6 +248,8 @@ Standard output is reserved for JSON-RPC. The 256 KB request/response limit stil
 
 ### 7.2 Content Packs
 
+In 5.1.2, you can make a local adventure in the library and package it with supporting resources as a `.dfplugin`. You can also package a world or lorebook on its own. For the visual workflow, start with the [authoring and packaging tutorial](guide.md#make-your-first-adventure). To write a playable pack by hand, copy [Lantern Harbor](https://github.com/diceframe/diceframe/blob/v5.1.2/plugins/examples/starter-adventure/README.md) and use the [Content Pack V2 format](content-pack-format-v2.md) for manifest and translation rules.
+
 Supported contributions are `rules`, `world_templates`, `character_templates`, `npcs`, `items`, `spells`, `classes`, `portraits`, and `scene_images`. Enabled rules and worlds enter normal selectors. Other resources appear in the read-only plugin catalog and may be copied by the user into the card library or a selected lorebook. Imported copies remain after disabling or uninstalling the plugin.
 
 ```json
