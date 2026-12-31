@@ -15,7 +15,7 @@
 | 扩展与创作 | [插件开发指南](zh/plugin-development.md) | [Plugin development](en/plugin-development.md) |
 | 扩展与创作 | [Content Pack V2 格式、本地化与迁移](zh/content-pack-format-v2.md) | [Content Pack V2 format, localization, and migration](en/content-pack-format-v2.md) |
 | 扩展与创作 | [插件索引与审核](zh/plugin-registry.md) | [Plugin registry](en/plugin-registry.md) |
-| 扩展与创作 | [如何开设第三方商店](zh/community-store.md) | [Open a community store](en/community-store.md) |
+| 扩展与创作 | [社区集市架设指南](zh/community-store.md) | [Open a community store](en/community-store.md) |
 | 扩展与创作 | [Bot Bridge 核心](zh/bot-bridge-core.md) | [Bot Bridge core](en/bot-bridge-core.md) |
 | 扩展与创作 | [发布音色预设](zh/voice-pack-publishing.md) | [Publishing voice presets](en/voice-pack-publishing.md) |
 
