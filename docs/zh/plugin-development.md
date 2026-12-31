@@ -337,7 +337,7 @@ src/bots/<platform>/
 
 ### 7.2 内容包插件
 
-冒险头图的数据层级、创建/GM/打包/存档迁移全链路见 [`scene-images.md`](scene-images.md)。
+冒险头图的数据层级、创建/GM/打包/存档迁移全链路契约见主仓库 [`SCENE_IMAGES_CONTRACT_CN.md`](https://github.com/diceframe/diceframe/blob/main/docs/content-sync/SCENE_IMAGES_CONTRACT_CN.md)。
 
 适用于规则、世界模板、角色模板、NPC、道具、法术、职业等。内容包插件通常是声明型插件，可以没有 `entrypoint`。
 
@@ -702,7 +702,7 @@ OpenAI 兼容服务的音色预设不需要参考音频，改为声明 `"engine"
 
 基础模型与训练权重不得塞进音色预设；当前插件包仍受 20 MB 上限保护。个人 GPT-SoVITS 音色支持两种参考来源：上传到 DiceFrame 的 WAV 适合同机、共享文件系统服务；“TTS 服务端可见路径”适合容器或远程主机。也可以使用 OpenAI 兼容 HTTP 接口，把原生模型和音色完全交给 AllTalk 等上游服务管理。
 
-从开源音色选择、授权记录、本地打包到市场投稿的完整步骤，见 [音色预设发布指南](voice-pack-publishing.md)。仓库内的 `plugins/examples/kokoro-zh-voice-presets` 是一个不携带权重和音频的轻量示例。
+从开源音色选择、授权记录、本地打包到市场投稿的完整步骤，见 [音色预设发布指南](voice-pack-publishing.md)（注意：内置离线 Kokoro 已自带 103 说话人，日常使用无需额外音色预设包）。
 
 ## 7.6 仍未达成的插件能力
 
@@ -886,10 +886,8 @@ python scripts\package_plugin.py plugins\my-plugin --overwrite
 | 插件包包含多个 plugin.json | `.dfplugin` 混入多个插件目录 | 一个文件只打一个插件 |
 | 声明型插件启用后没显示内容 | `enabled` 仍是 false，或 `contributes` glob 没匹配到文件 | 在 **系统 → 插件 → 已安装** 的插件详情启用，并检查路径大小写 |
 | 进程型插件启动失败 | `entrypoint` 命令错误或依赖缺失 | 先在本地用同一命令运行，确认退出码和日志 |
-# Content V2 参考
+## Content V2 参考
 
-内容包的稳定身份、本地化 overlay 和 V1 迁移请先阅读：
+内容包的稳定身份、本地化 overlay 和 V1 迁移统一见：
 
-- [Content V2 本地化](content-localization-v2.md)
-- [Content Pack V2 格式](content-pack-format-v2.md)
-- [V1 到 V2 迁移](content-pack-migration-v1-v2.md)
+- [Content Pack V2 格式、本地化与迁移](content-pack-format-v2.md)

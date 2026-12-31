@@ -2,7 +2,7 @@
 
 [中文](../zh/voice-pack-publishing.md) | English
 
-A DiceFrame `voice-pack` is a voice preset, not a TTS engine installer. It can distribute `voice_id` values for an OpenAI-compatible service or small, authorized GPT-SoVITS reference files. Upstream projects should install Kokoro, GPT-SoVITS, CUDA, Python, and base models; do not bundle those large dependencies again.
+A DiceFrame `voice-pack` is a voice preset, not a TTS engine installer. Built-in offline Kokoro already includes 103 speakers and needs no extra preset pack; `voice-pack` is mainly intended for distributing `voice_id` lists for custom OpenAI-compatible TTS services or small, authorized GPT-SoVITS reference files. Upstream projects or the host application manage Kokoro, GPT-SoVITS, CUDA, Python, and base models; do not bundle those large dependencies inside a plugin.
 
 ## Confirm redistribution rights first
 
@@ -101,6 +101,6 @@ Ordinary authors do not log in to the DiceFrame Hub administration panel. Hub lo
 
 When the ID, repository, and permissions stay unchanged, bump the semantic version and publish a new tag and stable Release. The store resolves the new Release to a fixed commit and updates after user confirmation. Permission expansion, repository replacement, ownership transfer, or a switch to process execution requires another review.
 
-## Kokoro example
+## Packaging reference example
 
-`plugins/examples/kokoro-zh-voice-presets` distributes four Kokoro voice IDs and documentation only. It contains no audio, model, or server code. Kokoro-82M and Kokoro-FastAPI use Apache-2.0, while users start the compatible service separately. The example is suitable for learning, packaging, and local installation tests; DiceFrame does not guarantee upstream voice quality, identity, or long-term compatibility.
+`plugins/examples/kokoro-zh-voice-presets` in the main repository is a minimal layout sample (four external compatible-service voice IDs and docs only, with no audio, model, or server code) intended for learning `voice-pack` manifest structure, packaging, and local installation tests. Users of DiceFrame's built-in offline Kokoro do not need to install it.

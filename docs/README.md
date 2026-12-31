@@ -1,50 +1,47 @@
 # DiceFrame 文档
 
-本仓库是 DiceFrame 面向用户的公开内容源：公告、法律文本、用户手册、部署说明与插件生态技术文档维护在这里，并由官网和客户端引用。与具体代码版本强绑定的架构、应用更新、规则引擎和实验功能契约保留在主仓库 [`diceframe/diceframe`](https://github.com/diceframe/diceframe/tree/main/docs)；官网仓库 [`diceframe/diceframe-site`](https://github.com/diceframe/diceframe-site) 只负责展示和导航，不保存另一份文档正文。
+本仓库是 DiceFrame 面向用户与创作者的公开内容源：公告、法律文本、用户手册、部署说明与插件生态指南维护在这里，并由官网与客户端直接引用。与具体代码版本强绑定的功能契约、工程规范和架构文档保留在主仓库 [`diceframe/diceframe`](https://github.com/diceframe/diceframe/tree/main/docs)；官网仓库 [`diceframe/diceframe-site`](https://github.com/diceframe/diceframe-site) 只负责展示与导航，不保存另一份文档正文。
 
-| 中文 | English |
-| --- | --- |
-| [使用指南](zh/guide.md) | [Guide](en/guide.md) |
-| [语音功能（可选）](zh/voice.md) | [Optional voice features](en/voice.md) |
-| [部署说明](zh/deploy.md) | [Deployment](en/deploy.md) |
-| [独立部署 WebUI](zh/standalone-webui.md) | [Standalone WebUI deployment](en/standalone-webui.md) |
-| [插件开发指南](zh/plugin-development.md) | [Plugin development](en/plugin-development.md) |
-| [如何开设第三方商店](zh/community-store.md) | [Open a community store](en/community-store.md) |
-| [插件索引与审核](zh/plugin-registry.md) | [Plugin registry](en/plugin-registry.md) |
-| [Bot Bridge 核心](zh/bot-bridge-core.md) | [Bot Bridge core](en/bot-bridge-core.md) |
-| [发布音色预设](zh/voice-pack-publishing.md) | [Publishing voice presets](en/voice-pack-publishing.md) |
-| [冒险头图链路规范](zh/scene-images.md) | — |
+所有公开文档清单统一登记在 [`manifest.json`](manifest.json) 中，并通过 CI 强制校验中英 1:1 齐平、零孤儿文件与相对链接有效。
 
-主仓库中的版本绑定文档包括：
+## 本仓库公开文档
+
+| 分类 | 中文 | English |
+| --- | --- | --- |
+| 使用指南 | [使用指南](zh/guide.md) | [Guide](en/guide.md) |
+| 使用指南 | [语音功能（可选）](zh/voice.md) | [Optional voice features](en/voice.md) |
+| 部署运维 | [部署说明](zh/deploy.md) | [Deployment](en/deploy.md) |
+| 部署运维 | [独立部署 WebUI](zh/standalone-webui.md) | [Standalone WebUI deployment](en/standalone-webui.md) |
+| 扩展与创作 | [插件开发指南](zh/plugin-development.md) | [Plugin development](en/plugin-development.md) |
+| 扩展与创作 | [Content Pack V2 格式、本地化与迁移](zh/content-pack-format-v2.md) | [Content Pack V2 format, localization, and migration](en/content-pack-format-v2.md) |
+| 扩展与创作 | [插件索引与审核](zh/plugin-registry.md) | [Plugin registry](en/plugin-registry.md) |
+| 扩展与创作 | [如何开设第三方商店](zh/community-store.md) | [Open a community store](en/community-store.md) |
+| 扩展与创作 | [Bot Bridge 核心](zh/bot-bridge-core.md) | [Bot Bridge core](en/bot-bridge-core.md) |
+| 扩展与创作 | [发布音色预设](zh/voice-pack-publishing.md) | [Publishing voice presets](en/voice-pack-publishing.md) |
+
+## 主仓库中的版本绑定文档
 
 | 内容 | 简体中文 | English |
 | --- | --- | --- |
+| 安装与多端入口 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/install.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/install.md) |
 | AI 与界面设置 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/ai-settings.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/ai-settings.md) |
 | 内容、角色与游玩 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/content-and-play.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/content-and-play.md) |
-| 应用更新与恢复 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/updates.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/updates.md) |
+| 角色对话模式 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/character-dialogue.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/character-dialogue.md) |
 | 规则与骰子 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/rules-and-dice.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/rules-and-dice.md) |
+| 剧情计划、幕间与结团 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/run-story-and-finale.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/run-story-and-finale.md) |
+| 恢复与幕间资源 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/resource-recovery.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/resource-recovery.md) |
+| 插件与群聊适配器 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/plugins.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/plugins.md) |
 | 玩家直连 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/direct-connect.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/direct-connect.md) |
-| 架构 | [说明](https://github.com/diceframe/diceframe/blob/main/docs/ARCHITECTURE_CN.md) | [Architecture](https://github.com/diceframe/diceframe/blob/main/docs/ARCHITECTURE_EN.md) |
+| 应用更新与恢复 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/updates.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/updates.md) |
+| 翻译维护政策 | [指南](https://github.com/diceframe/diceframe/blob/main/docs/zh/translations.md) | [Guide](https://github.com/diceframe/diceframe/blob/main/docs/en/translations.md) |
+| 架构与开发契约 | [总览](https://github.com/diceframe/diceframe/blob/main/docs/README.md) | [Docs Map](https://github.com/diceframe/diceframe/blob/main/docs/README.md) |
 
 公开公告和法律文件位于仓库根目录的 [`content/`](../content/)。修改公告时，依赖公告源的服务可能需要同步或重新部署；普通文档更新由官网直接读取，不需要复制到 DiceFrame Hub。
 
-## 文档维护与界面变更
+## 文档维护红线
 
-使用指南按主仓库当前默认界面（V3）编写，旧版本（V2）可能有不同菜单。功能的配置字段、权限、兼容性与迁移规则以对应版本的主仓库文档和实现为准；这里用操作步骤解释，并链接到契约来源，避免维护两份配置规范。
-
-- 主仓库改变导航、按钮名称、默认值或操作前提时，同时核对本仓库的使用、部署、语音说明，以及插件文档引用的界面入口。
-- 官方同步维护英语与简体中文；两种语言的操作路径和限制应一致。其他语言由社区维护，缺失界面文案的回退规则见主仓库[翻译政策](https://github.com/diceframe/diceframe/blob/main/docs/en/translations.md)。
-- 修改后检查相对链接、跨仓库目标与相关截图。截图只使用演示数据，避免带入密钥、私有存档和个人信息。
-- 未合入功能保留为提案，不写成当前可用操作。跨仓库变更使用关联的文档 PR，合并前复核主分支的实际界面；官网继续读取这里的正文，不再复制一份。
-
-## Content V2 入口
-
-内容包的 manifest 版本彼此独立：`schema_version: 1` 是插件 manifest 主版本，
-`content_schema_version: 2` 表示 canonical 内容格式，`locale_schema_version: 1` 表示 typed
-locale overlay。资源引用使用 `ResourceRef`（`owner + kind + local_id`），例如
-`plugin:starter-content-v2:item:moon_blade`；翻译名称不是身份，locale 也不能修改 mechanics。
-
-- [Content V2 格式（中文）](zh/content-pack-format-v2.md) / [English](en/content-pack-format-v2.md)
-- [Content V2 本地化（中文）](zh/content-localization-v2.md) / [English](en/content-localization-v2.md)
-- [V1 到 V2 迁移（中文）](zh/content-pack-migration-v1-v2.md) / [English](en/content-pack-migration-v1-v2.md)
-- [主仓库 starter-content-v2 示例](https://github.com/diceframe/diceframe/tree/main/plugins/examples/starter-content-v2)
+- **只放公开用户/创作者文档**：开发内部实现细节、底层存储字段规范和临时施工计划留在主仓库 `docs/` 契约区或私有渠道，不放进本仓库。
+- **双语 1:1 齐平**：所有公开文档必须同时提供 `docs/zh/<slug>.md` 与 `docs/en/<slug>.md`，并在 `docs/manifest.json` 和本页表格登记。
+- **优先合并、拒绝碎片化**：小功能与补充说明直接并入对应主题文档，不另开十余行的碎文档。
+- **严禁旧链接与内部链接**：统一使用 `https://diceframe.com/docs/<id>`（英文 `/en/docs/<id>`），不再使用旧版 `?doc=` 查询参数，也不得链接主仓 `docs/internal/`。
+- **跨仓发布顺序**：新增跨仓文档时先合入本仓库，再更新 `diceframe-site/src/docs/documents.ts`，最后在主仓库或客户端中添加链接，避免 404。

@@ -35,23 +35,15 @@ If the one-click runtime install fails, expand Manual install (advanced) in the 
 
 Choose Microsoft Edge voices (free) under **System → Settings → Model Routing**. No provider or key is needed, but the machine must be able to reach Microsoft's speech service. Assign individual voices under **System → Settings → Voice & Narration** as usual.
 
-### Use external Kokoro-FastAPI (advanced)
+### Use an external OpenAI-compatible TTS service (advanced)
 
-If Docker Desktop is already installed, or you want Kokoro in a separate service, start the open-source Kokoro-FastAPI CPU service:
+If you prefer to run TTS in a separate process or on another machine (such as any OpenAI-compatible endpoint or an external Kokoro-FastAPI server), connect it after starting that service:
 
-```powershell
-docker run --name diceframe-kokoro -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu:v0.6.0
-```
+1. Open **System → Settings → Model API**, add the provider, enter its Base URL (for example `http://127.0.0.1:8880/v1`, plus an API key if required), and add the model name.
+2. Open **System → Settings → Model Routing** and assign that provider and model to TTS.
+3. Under **System → Settings → Voice & Narration** (Voice Profiles), enter any Voice ID supported by that server (or optionally install a `voice-pack` preset), assign the default, GM, and player voices, then save and test.
 
-The first run downloads the image and model. Leave the service running, then configure DiceFrame:
-
-1. Open **System → Settings → Model API**, add the service, set Base URL to `http://127.0.0.1:8880/v1`, leave API key empty, and add the model `kokoro`.
-2. Open **System → Settings → Model Routing** and assign this provider and `kokoro` to TTS.
-3. Install and enable **Kokoro Chinese Voice Presets** from **System → Plugins → Market** or **Install Local Package**. A preset is optional; you can instead enter an existing service Voice ID such as `zf_xiaobei` under **System → Settings → Voice & Narration** (Voice Profiles).
-4. In **System → Settings → Voice & Narration**, choose the default, GM, and player voices, then save and test.
-5. Once preview works, optionally enable automatic narration.
-
-When DiceFrame itself runs in Docker, `127.0.0.1` refers to the DiceFrame container rather than the host. Use `http://host.docker.internal:8880/v1` in the common desktop setup, or the TTS service name when both containers share a network.
+> For most setups, the **built-in offline Kokoro** option above already includes 103 speakers and needs no separate container or voice preset pack. When DiceFrame runs in Docker, `127.0.0.1` refers to the DiceFrame container rather than the host; use `http://host.docker.internal:<port>/v1` or the shared Docker network service name instead.
 
 ### Use GPT-SoVITS
 
