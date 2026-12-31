@@ -1,87 +1,90 @@
-# How to open a community store
+# Open a community store
 
 [简体中文](../zh/community-store.md)
 
-If your **Content Pack Market** has a **Community stores** button, you can share a collection of packs through one stable HTTPS address. You host the files and players choose whether to subscribe. To appear in the default store, follow the separate [registry submission process](plugin-registry.md).
+A community store is useful when your group regularly shares adventures, character cards, or sourcebooks. To share one pack, send the `.dfplugin` for local import. To list it in the built-in catalog, follow the [registry submission process](plugin-registry.md).
 
-> **Check your version first.** This guide applies to builds that include Community stores and `scripts/build_content_store.py`. If either is missing, you can share individual `.dfplugin` files for local import from Content Packs.
+| Mode | What it offers | What you need |
+| --- | --- | --- |
+| Static store | Listings, subscriptions, installs, and updates | GitHub Pages, Cloudflare Pages, or another static HTTPS host |
+| Interactive store | Also offers likes, ratings, and favorites across devices | A public domain, a Docker Compose server, and a privacy notice |
 
-## Publish your first catalog
+Both modes use the [DiceFrame Bazaar](https://github.com/diceframe/diceframe-bazaar) template. Test read-only `.dfplugin` content packs you have permission to distribute. Packs with scripts, executable mechanics, or prebuilt interfaces require a different distribution channel.
 
-You need an HTTPS static file host and a checkout of the main DiceFrame repository with the Python dependencies installed as described in the [deployment guide](deploy.md). Python is only needed to build the catalog. The web server needs neither DiceFrame nor a database.
+## Option 1. Publish a static store on GitHub Pages
 
-1. Create `my-packs` at the root of the main repository. Place the `.dfplugin` files you have permission to distribute directly inside it. Keep only one version per package ID and test each package on a separate instance.
-2. Run this from the main repository root. Replace the store name. The output directory `store-site` must not already exist.
+1. Open the [template](https://github.com/diceframe/diceframe-bazaar), then choose **Use this template → Create a new repository**. Create a public repository.
+2. Set `name` in `bazaar.yml` and put your tested `.dfplugin` files directly in `packs/`. Keep one version per package ID.
+3. Open **Settings → Pages → Build and deployment** and select **GitHub Actions** as the source. Go to **Actions → Build and deploy bazaar → Run workflow** and run it once on `main`. Subsequent pushes to `main` deploy automatically.
+4. Copy the site URL from the deployment details and append `store.json`, for example `https://your-name.github.io/your-bazaar/store.json`. In DiceFrame, open **Content → Content Packs → Community stores** to preview and add the URL. You can practice with the [sample catalog](https://diceframe.github.io/diceframe-bazaar/store.json).
 
-```sh
-python -m scripts.build_content_store ./my-packs ./store-site --name "Pine Club"
-```
+<details>
+<summary>Use Cloudflare Pages or your own static host</summary>
 
-3. Upload `store-site/store.json`, `store-site/packs/` and the optional `store-site/covers/` together, preserving their relative paths. If you publish the contents of `store-site` under `club/`, the subscription URL will look like `https://example.org/club/store.json`. Substitute your own domain.
-4. Open the subscription URL while signed out. It should return JSON directly, and the listed package paths should download files. If the catalog includes a cover digest, check that the matching `covers/<sha256>.jpg` opens directly. Share the **full store.json URL** with players. Repository pages, file previews and home pages cannot be used as catalogs.
-
-Only static, read-only content packs are supported. Process entry points, executable mechanics and prebuilt interfaces are blocked. For an older auto-import pack you created, append `--convert` to make a separate read-only copy. The input stays untouched. Check how players select characters, lorebooks and worlds after conversion. Enabling a read-only pack does not automatically import all its content into the user library.
-
-## Add cover art
-
-Set `"cover": "assets/cover.webp"` at the top level of the pack's `plugin.json`. Place the original image at that path in the pack. Use a single-frame WebP, PNG, JPG or JPEG whose format matches its extension. The source limit is 8 MiB, with a longest edge of 8,192 pixels and at most 24 million pixels overall. Cards display a centered 16:9 crop, so prepare the art at that ratio and keep the subject near the center.
-
-The builder strips thumbnail metadata and scales the image to fit within 640 × 360 pixels. It saves a JPEG of at most 256 KiB. The catalog field `cover_sha256` identifies the exact bytes at `covers/<sha256>.jpg`. The pack still distributes its original image, so check that image for private information before publishing. Missing, invalid or unavailable covers show default artwork and the pack stays usable. To add covers to an existing store, rebuild the catalog and upload its `covers/` folder. The manifest must reference an image inside the pack.
-
-Serve the catalog and covers from the same HTTPS origin, with `covers/` beside `store.json`. The DiceFrame host retrieves and verifies thumbnails. The player's browser only calls its own DiceFrame instance, so the store needs no CORS configuration for covers. Serve the public files directly without sign-in, browser cookies, Referer checks or redirects.
-
-## Test a subscription
-
-1. As the instance administrator, open **Content → Content Pack Market** and choose **Community stores** to switch the market view. Opening it only reads locally saved subscriptions. Choose a saved store to browse it, or paste a new catalog URL and select **Preview store**.
-2. Verify the URL, store name and item count before adding it. Names are supplied by operators. Use the URL to identify the source.
-3. Choose the store, search for a pack, check its ID and version, and install it. New installations start disabled. Open the pack under **Installed Packs** to enable it.
-4. By default, the bookmark button saves a favorite in this browser. Select **Bookmarks only** in the same store to see it. Switching browsers, clearing site data or removing and adding a subscription again can make those bookmarks unavailable.
-
-Subscriptions belong to the instance. Joining a game does not subscribe other players. Store content and statistics are supplied by the independent operator without official review. When you preview, browse or install, the DiceFrame host connects directly to the store. Its operator can see the connection source. Only add addresses you trust.
-
-## Clear the store cover cache
-
-Open **Settings → About & Maintenance** and look below **Runtime logs** for **Store cover cache**. Instance administrators can check the file count and disk usage, or select **Clear cover cache** and confirm. The built-in and community stores share a cache of up to 64 MiB and 512 thumbnails.
-
-Clearing removes cached store thumbnails from this host. It keeps installed packs, original artwork, saves, subscriptions, bookmarks, online identities and logs. Thumbnails download again on demand when you browse.
-
-## Updates and withdrawals
-
-- **Update a pack.** Keep the package ID and increase its numeric version, for example from `1.0.0` to `1.0.1`. Replace the old input package and build into a fresh output directory. Upload the new files in `packs/` and `covers/` first, then replace `store.json` at its original address. Refresh the original store and update manually.
-- **Pause or withdraw a pack.** Set its `status` to `paused` or `withdrawn`, or remove the entry. Existing installations and saves remain intact. To stop direct downloads as well, remove the hosted file and purge any cached copies.
-- **Review every publication.** The builder marks each input pack as `active`. Exclude withdrawn files and reapply any pauses and statistics before publishing. The builder collects no analytics. Downloads, likes and ratings appear only when provided.
-
-## Optional online interactions
-
-Static stores can keep their current hosting. For likes, ratings and bookmark sync, use a source checkout that includes `scripts/serve_content_store.py`. Prepare `store-site`, a separate `private` directory and your UTF-8 plain-text notice in `privacy.txt`.
+From the template repository root, run these commands with Python 3.11 or newer:
 
 ```sh
-python -m scripts.serve_content_store --directory ./store-site --database ./private/store.sqlite3 --privacy-file ./privacy.txt --host 127.0.0.1 --port 8765
+python -m pip install -r requirements-build.txt
+python -m tools.build_bazaar
 ```
 
-1. Reverse proxy a dedicated public HTTPS domain to this process. Preserve paths, methods, JSON bodies and the Authorization header. Disable caching of interaction responses and omit credentials and pairing codes from logs. For subdirectory hosting, strip the same prefix from all routes. Expose only the service routes. Keep source files, private data, the database and backups outside the public root.
-2. Use the service for `/store.json`, files under `/packs/` and `/covers/`, `/privacy` and `/api/v1/`. It adds the interaction declaration to the catalog response. Serving a static catalog over it would hide this declaration. All features are on by default. Append `--feature likes --feature ratings` to offer only likes and ratings.
-3. Check the catalog and privacy notice in a browser. Identify the operator, contact details, collected fields, purposes, log and backup retention, deletion and appeal procedures. Back up SQLite privately and account for revoked credentials when restoring. Set rate limits at the proxy. Operators handle vote abuse. Anonymous identities do not measure unique people.
-4. Test two independent DiceFrame instances. Browsing should create no identity. Check changing and withdrawing a rating. If the interaction API goes offline, the catalog remains usable while its files remain available. To stop the entire process, provide static hosting at the original URLs first.
+Upload the contents of `dist/` to Cloudflare Pages with Direct Upload, or place them on a Nginx or Caddy site with the directory structure intact. Under a subdirectory named `club/`, the subscription URL would be `https://example.org/club/store.json`. Serve the catalog, archives, and images directly on the same public HTTPS origin. Use port 443, allow identity encoding, and keep files accessible without sign-in or redirects. Share the full `store.json` address.
 
-### Using interactions
+</details>
 
-- Select the store, open **Enable interactions**, and read the privacy policy. Choose **Create anonymous identity** on first use. Each subscription on a DiceFrame instance has a separate identity. Administrators of the same backend share it.
-- Select the heart to like or unlike. Pick a star to rate, another to change, or the selected star again to withdraw. Operators still supply download counts from hosting logs. Clients do not report installations.
-- Enable **Sync bookmarks** under **Interaction settings** on each instance. Local bookmarks stay private. Refresh for changes made elsewhere. After a conflict, check the refreshed list before retrying. Disabling sync restores the local view and keeps the store’s copy.
-- Before changing devices, generate a pairing code on the connected instance. Subscribe to the same store on the new instance and enter the code before creating an identity. Each code works once for ten minutes. Keep it private. Paired devices can delete the entire identity.
-- **Disconnect this device** revokes this instance’s session. Disconnecting the last device may leave the identity inaccessible. **Delete store identity** erases interactions and disconnects all paired devices. Removing a subscription only forgets the local link. Delete the identity first to erase remote data, or contact the operator if the service is unavailable. If the service has moved or is offline, **Forget locally** in interaction settings keeps your subscription and update access. The store keeps its records and authorization until revoked.
+## Option 2. Host an interactive store with Docker Compose
 
-Developers can consult the [interaction protocol](https://github.com/diceframe/diceframe/blob/main/docs/plugins/STORE_INTERACTIONS_V1.md).
+1. Clone the [template](https://github.com/diceframe/diceframe-bazaar) and prepare `packs/` and `bazaar.yml`. Point a public domain to your Docker Compose server and open ports 80 and 443.
+2. Run the local build commands above to create `dist/`. Copy `.env.example` to `.env` and set `BAZAAR_DOMAIN`.
+3. Copy `privacy.example.txt` to `privacy.txt` and fill in the operator, contact information, data collected, purposes, log and backup retention, and deletion process.
+4. Start the services:
 
-## Troubleshooting
+```sh
+docker compose up -d --build
+```
 
-| Symptom | What to check |
-| --- | --- |
-| A browser can open the URL but preview fails | Test from the machine or container running DiceFrame. Use a public domain on standard HTTPS with a direct URL ending in `.json`. Remove sign-in, redirects and query parameters. Allow uncompressed responses. |
-| Source or version conflict | Only one installation can occupy a package ID. Update from the original store. A newer version elsewhere cannot take over. Removing and adding a store creates a new subscription identity, so avoid doing this to repair updates. |
-| File changed or verification failed | Rebuild and ensure the host serves the exact archive bytes produced by that build. Do not edit the hash to bypass a mismatch. |
-| A card only shows default artwork | Check the manifest's image path and the generated `cover_sha256`. Publish the matching `covers/<sha256>.jpg` beside the catalog. Make sure the machine running DiceFrame can retrieve it from the same origin, then refresh the store. |
-| A save blocks the update | Keep the old version and check affected saves in the pack details. Avoid deleting files or installation receipts by hand. |
+The template includes Caddy, which obtains and renews the HTTPS certificate and forwards request methods, paths, and Authorization headers. Keep the private SQLite volume when updating the service. Before sharing the address, check `/store.json`, `/privacy`, and `/api/v1/status` on the same origin.
 
-Tool authors can consult the [static catalog format](https://github.com/diceframe/diceframe/blob/main/docs/plugins/COMMUNITY_STORE_V1.md).
+Likes, ratings, and favorites are available by default. To offer only likes and ratings, append these four arguments to the `bazaar` service's `command` list, then run Compose again:
+
+```yaml
+      - --feature
+      - likes
+      - --feature
+      - ratings
+```
+
+If you use an existing HTTPS reverse proxy, forward the methods, paths, bodies, and Authorization headers. Keep private responses out of caches and credentials and pairing codes out of logs. Operators manage their own rate limits, abuse reports, and private database backups.
+
+## Publish, update, pause, or withdraw packs
+
+- **Publish**. Add a pack to `packs/` and deploy again. Check your permission to distribute it and its minimum client version.
+- **Update**. Keep the package ID and increase the numeric version, for example from `1.0.0` to `1.0.1`. Replacing archive bytes under the same version causes a conflict. For manual uploads, publish new archives and covers before replacing `store.json` at its existing address.
+- **Pause or withdraw**. Set the pack's status to `paused` or `withdrawn` in `bazaar.yml`. Installs and updates are disabled for that entry. Installed copies and saves remain. On a static host, remove the public archive and relevant caches separately if you need to stop direct downloads.
+- **Add a cover**. Declare `"cover": "assets/cover.webp"` at the top level of `plugin.json`. Use a single-frame PNG, JPEG, or WebP, up to 8 MiB, 8,192 pixels per edge, and 24 million pixels total. The builder creates a metadata-free JPEG thumbnail and its digest. The original image stays in the pack.
+- **Update an interactive store**. Run `python -m tools.build_bazaar --output dist.next`. Stop the Compose services, move the old `dist` aside, rename `dist.next` to `dist`, and start Compose again. Keep the subscription URL and database volume stable.
+
+```yaml
+name: Pine Club
+packages:
+  pine-harbor:
+    status: paused
+    stats:
+      downloads_total: 12
+```
+
+Use `python -m tools.build_bazaar --convert` to publish a read-only copy of a legacy auto-import pack while preserving the source. Check the converted pack before publishing.
+
+## Subscribe and use interactions
+
+- Choose **Add store** under **Community stores**, preview the `store.json` URL, and check the name, address, and entry count. Your DiceFrame host contacts the operator when you browse or interact. Subscribe only to addresses you trust.
+- Select the store, check the ID and version, and install. To enable a new pack, use **My content packs**. Return to the original subscription to update.
+- Review the privacy notice before creating an anonymous identity. Likes and ratings contribute to public totals. Favorites start as local bookmarks. When you enable **Sync favorites**, only subsequent changes sync.
+- Generate a pairing code from a connected device and use it on a new device subscribed to the same store. The code is single-use and expires after ten minutes. A paired device can delete the whole identity, so keep pairing codes private.
+- **Disconnect this device** revokes the current device. **Delete store identity** erases remote interactions and revokes all paired devices. Removing the subscription or forgetting the local identity clears the local connection while the operator retains remote records.
+
+## Troubleshooting and protocol references
+
+- If preview fails, check the HTTPS certificate, direct catalog URL, and response from the host running DiceFrame. If only the cover is missing, verify `covers/<sha256>.jpg`. You can clear local thumbnails in **Settings → About & Maintenance → Store cover cache**.
+- For a source conflict, update from the original subscription. A package ID can be installed once. Adding the subscription again cannot repair update authority.
+- To write your own publisher or service, see the [catalog protocol](https://github.com/diceframe/diceframe/blob/main/docs/plugins/COMMUNITY_STORE_V1.md) and [interaction API](https://github.com/diceframe/diceframe/blob/main/docs/plugins/STORE_INTERACTIONS_V1.md).
