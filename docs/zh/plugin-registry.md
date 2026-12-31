@@ -4,7 +4,7 @@
 
 DiceFrame 采用“作者维护源码仓库、官方只维护公开索引”的模式。插件源码、Issue、版本和 Release 均由作者管理；[`diceframe/diceframe-plugins`](https://github.com/diceframe/diceframe-plugins) 只保存仓库地址、审核基线和商店展示缓存。
 
-本页适用于默认商店。如果只想通过自己的站点分享静态内容包，请参阅[如何开设第三方商店](community-store.md)。
+本页介绍官方索引的投稿与审核。如果只想通过自己的站点分享静态内容包，请参阅[社区集市架设指南](community-store.md)。
 
 ## 第一次投稿
 
