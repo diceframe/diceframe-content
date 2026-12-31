@@ -2,6 +2,8 @@
 
 [中文](../zh/content-pack-format-v2.md) | English
 
+To make a playable adventure or package existing works in the app, see the [authoring and packaging tutorial](guide.md#make-your-first-adventure). Use this page to author or inspect the manifest, resources, and translations inside a `.dfplugin`.
+
 ## Manifest and Resource Identity
 
 The manifest uses independent version fields:

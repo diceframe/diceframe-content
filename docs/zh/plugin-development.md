@@ -337,6 +337,8 @@ src/bots/<platform>/
 
 ### 7.2 内容包插件
 
+在 5.1.2，可以先在冒险库做一场本地冒险，再把它和配套资源组合成 `.dfplugin`。只分享世界或资料册时，也可以单独打包资源。第一次做，先跟着[创作与打包教程](guide.md#做你的第一场冒险)在界面中走一遍。手写可开局的内容包可以从[灯火港湾](https://github.com/diceframe/diceframe/blob/v5.1.2/plugins/examples/starter-adventure/README_zh-CN.md)开始，清单和翻译规则见 [Content Pack V2 格式](content-pack-format-v2.md)。
+
 冒险头图的数据层级、创建/GM/打包/存档迁移全链路契约见主仓库 [`SCENE_IMAGES_CONTRACT_CN.md`](https://github.com/diceframe/diceframe/blob/main/docs/content-sync/SCENE_IMAGES_CONTRACT_CN.md)。
 
 适用于规则、世界模板、角色模板、NPC、道具、法术、职业等。内容包插件通常是声明型插件，可以没有 `entrypoint`。

@@ -307,7 +307,23 @@ Since 4.0.0 the Market accepts v3 full-style themes. These can replace applicati
 
 ## Creator Studio
 
-**Content → Creator Studio** provides a unified visual authoring studio with a **Blueprint Rail** (plus an expandable developer file tree), **Project Overview Dashboard**, **Scene Flow Canvas**, **Rule Designer & Check Simulator**, **Visual Assets Gallery**, and **Toolkit Sandbox & Permission Runner**, paired with a streaming **AI Copilot** that drafts and fills content with you. Validate, playtest directly inside the studio, export a single `.dfplugin` static content pack, or publish through the guided submission wizard.
+In DiceFrame 5.1.2, an **adventure** is a work you can start a game with, and a **content pack** is an installable `.dfplugin` file. A pack can include one or more adventures or bundle resources such as worlds, lorebooks, rules, and character cards on their own. You can make an adventure locally and package it when you are ready to share.
+
+### Make your first adventure
+
+1. Open **Content → Library → Adventures** and click **New Adventure**. In **Overview**, name it “The Bridgekeeper’s Letter” and enter the description “After the storm, the bridgekeeper has left a letter. Visit the bridge tower and find out what it says.” Saving creates a local adventure with a starting scene.
+2. Click **Start Adventure** on its card. Choose a compatible ruleset, world, and character in the game setup, then check for the starting scene in the adventure panel. You can start a game from your local adventure here.
+3. To edit the opening and branches on a scene canvas, open **Content → Creator Studio**, create an **Adventure** project such as “A Letter at the Bridge,” then click **Open Studio**. In **Story & Flow**, open the adventure graph and select its opening node. Set the description to “An unsent letter lies on the table in the bridge tower. The envelope reads ‘Find the bridgekeeper on the north bank before high tide.’” Keep the node as the start, save, and click **Validate**.
+4. After validation, click **Playtest**. In 5.1.2, this builds and installs the current project locally, then tries to start a game with a quick character preset. If the ruleset has no preset, open the installed adventure from the library and use the game setup to choose a character and start. Check the opening and clue in the test game. Use your project's own pack ID to avoid colliding with a pack already installed.
+
+### Package an adventure or resources for sharing
+
+- **Share one adventure with another author.** Use **Download** in its card's overflow menu to export a `.dfadventure.zip`. The recipient can add it to their own library through **Import Adventure** on the Adventures page.
+- **Share a Creator Studio project.** Choose **Build Package** in the project toolbar's overflow menu to download a `.dfplugin`.
+- **Bundle existing works.** Return to the Creator Studio home page and click **Export content pack**. Give the pack a name and ID, select “The Bridgekeeper’s Letter” and any worlds, lorebooks or character cards to share with it, then choose **.dfplugin package**. To share resources such as a lorebook on their own, select the resources. Include the matching world if an adventure requires a fixed world.
+- **Check the recipient's workflow.** Import the `.dfplugin` under **Content → Content Packs** in another DiceFrame 5.1.2 instance. Preview the installation impact, install, and enable the pack if needed. If the pack contains an adventure, select “The Bridgekeeper’s Letter” in its details to start a game. For a resource pack, use the matching world, lorebook, or character page.
+
+To work directly with files, copy the [playable Lantern Harbor example](https://github.com/diceframe/diceframe/blob/v5.1.2/plugins/examples/starter-adventure/README.md). See the [Content Pack V2 format](content-pack-format-v2.md) for resource paths, translations and manifest fields, and [Plugin Registry and Review](plugin-registry.md) for submission requirements.
 
 ## Local Embedding Models (Optional)
 
